@@ -1,0 +1,81 @@
+(() => {
+  const root = document.getElementById('admin-app');
+  const api = window.HerzheimAPI?.baseUrl;
+  const tokenKey = 'herzheim_breeds_admin_token';
+  const pageId = 2;
+
+  if (!root || !api) return;
+
+  const request = async (path, options = {}) => {
+    const response = await fetch(`${api}${path}`, {
+      ...options,
+      headers: {
+        'Content-Type': 'application/json',
+        Authorization: `Bearer ${localStorage.getItem(tokenKey) || ''}`,
+        ...(options.headers || {})
+      }
+    });
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.message || 'Request failed');
+    return data;
+  };
+
+  const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+  })[char]);
+
+  async function load() {
+    root.innerHTML = '<div class="loading">Loading homepage editor…</div>';
+    try {
+      const [pageData, slideData] = await Promise.all([
+        request(`/admin/pages/${pageId}`),
+        request('/admin/hero-slides?page=1&limit=100')
+      ]);
+      const page = pageData.page || pageData;
+      const sections = pageData.sections || page.sections || [];
+      const slides = slideData.slides || [];
+
+      root.innerHTML = `
+        <div class="editor-section">
+          <h1>Homepage CMS</h1>
+          <p>Edit homepage content stored in the database.</p>
+          <div class="homepage-editor-layout">
+            <section class="homepage-fields">
+              ${sections.map(section => `
+                <label class="content-field">
+                  <strong>${escapeHtml(section.section_title || section.section_key)}</strong>
+                  <textarea data-section-id="${section.id}" rows="3">${escapeHtml(section.content)}</textarea>
+                </label>
+              `).join('')}
+              <button type="button" id="save-homepage" class="btn btn-primary">Save homepage content</button>
+              <p id="homepage-status" role="status"></p>
+            </section>
+            <section class="homepage-preview">
+              <h2>Live homepage preview</h2>
+              <iframe title="Public homepage preview" src="../index.html?cmsPreview=1"></iframe>
+            </section>
+          </div>
+        </div>`;
+
+      root.querySelector('#save-homepage').addEventListener('click', async () => {
+        const status = root.querySelector('#homepage-status');
+        const fields = [...root.querySelectorAll('[data-section-id]')];
+        try {
+          for (const field of fields) {
+            await request(`/admin/pages/sections/${field.dataset.sectionId}`, {
+              method: 'PUT',
+              body: JSON.stringify({ content: field.value })
+            });
+          }
+          status.textContent = 'Homepage content saved successfully.';
+        } catch (error) {
+          status.textContent = error.message;
+        }
+      });
+    } catch (error) {
+      root.innerHTML = `<p class="error">${escapeHtml(error.message)}</p>`;
+    }
+  }
+
+  load();
+})();

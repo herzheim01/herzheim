@@ -1,0 +1,51 @@
+(() => {
+  const STORE = 'pfotenherz_cms_v1';
+  const app = document.querySelector('#admin-app');
+  if (!app) return;
+  const pages = [
+    {file:'index.html',label:'Startseite',icon:'⌂',admin:'home.html',note:'Hero, Einleitung, Rassen und Handlungsaufrufe'},
+    {file:'about-us.html',label:'Über uns',icon:'♡',admin:'about.html',note:'Geschichte, Werte und Vorstellung'},
+    {file:'available-breeds.html',label:'Available Breeds',icon:'♧',admin:'breeds.html',note:'Rassefinder, Einleitung und Katalog'},
+    {file:'testimonials.html',label:'Erfahrungen',icon:'☆',admin:'experiences.html',note:'Kundenstimmen und Feedback-Bereich'},
+    {file:'services.html',label:'Unser Ablauf',icon:'→',admin:'process.html',note:'Ablauf, Schritte und Vorbereitung'},
+    {file:'contact.html',label:'Kontakt',icon:'✉',admin:'contact.html',note:'Kontakttexte und Kontaktbilder'},
+    {file:'privacy-policy.html',label:'Datenschutz',icon:'◌',admin:'privacy.html',note:'Datenschutzhinweise und Rechtstexte'}
+  ];
+  const current = pages.find(page => page.file === app.dataset.page);
+  const view = app.dataset.view || 'dashboard';
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const read = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } };
+  const save = data => localStorage.setItem(STORE, JSON.stringify(data));
+  const navigation = () => `<div class="nav-label">SEITEN</div>${pages.map(page => `<a class="side-link ${current?.file===page.file?'active':''}" href="${page.admin}"><span>${page.icon}</span>${page.label}</a>`).join('')}<div class="nav-label">VERWALTUNG</div><a class="side-link ${view==='settings'?'active':''}" href="settings.html"><span>⚙</span>Website-Einstellungen</a>`;
+  const broadcast = () => { try { new BroadcastChannel('pfotenherz-live').postMessage('updated'); } catch {} };
+
+  function shell(content,title,description){
+    app.innerHTML=`<header class="admin-top"><a class="admin-brand" href="index.html"><span>♥</span> Herzheim <b>Admin</b></a><a href="../${current?.file||'index.html'}" target="_blank">Website ansehen ↗</a></header><div class="admin-layout"><aside class="admin-sidebar"><div class="sidebar-title"><span>WEBSITE</span><strong>Seiten bearbeiten</strong><small>Jede Seite hat ihren eigenen Editor.</small></div><nav>${navigation()}</nav></aside><main class="admin-main"><div class="page-head"><div><span class="eyebrow">HERZHEIM / WEBSITE-EDITOR</span><h1>${title}</h1><p>${description}</p></div>${current?`<a class="preview-link" href="../${current.file}" target="_blank">Vorschau öffnen ↗</a>`:''}</div>${content}</main></div>`;
+  }
+
+  function dashboard(){
+    const cards=pages.map(page=>`<a class="page-card" href="${page.admin}"><span>${page.icon}</span><div><strong>${page.label}</strong><small>${page.note}</small></div><b>→</b></a>`).join('');
+    shell(`<section class="dashboard-hero"><div><span>CONTENT MANAGEMENT</span><h2>Ihre Website<br><em>einfach bearbeiten.</em></h2><p>Öffnen Sie eine Seite und bearbeiten Sie dort direkt alle Überschriften, Texte und Bilder dieser Seite.</p></div><div class="hero-mark">♥</div></section><section class="page-grid">${cards}</section><section class="how-it-works"><h2>So funktioniert es</h2><div><article><b>1</b><strong>Seite auswählen</strong><span>Öffnen Sie links die Seite, die Sie ändern möchten.</span></article><article><b>2</b><strong>Inhalte bearbeiten</strong><span>Ändern Sie Texte oder wählen Sie neue Bilder von Ihrem Computer.</span></article><article><b>3</b><strong>Speichern & prüfen</strong><span>Speichern Sie und öffnen Sie die Vorschau der jeweiligen Seite.</span></article></div></section>`,'Dashboard','Ein klarer Einstieg in die Bearbeitung Ihrer öffentlichen Website.');
+  }
+
+  async function editor(){
+    shell('<div class="loading">Seiteninhalte werden geladen …</div>',current.label,current.note);
+    try{
+      const html=await fetch(`../${current.file}`).then(response=>{if(!response.ok)throw Error();return response.text()});
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      const textNodes=[...doc.querySelectorAll('main h1,main h2,main h3,main p,main small,main blockquote,main li')];
+      const images=[...doc.querySelectorAll('main img')];
+      const db=read();
+      const fields=textNodes.map((element,index)=>{const key=element.dataset.cmsKey||`${current.file}:node:${index}`;return `<article class="content-field"><label for="content-${index}"><span>${element.tagName.toLowerCase()}</span>${esc(element.textContent.trim().slice(0,86))}</label><textarea id="content-${index}" data-key="${esc(key)}" rows="${/H[12]/.test(element.tagName)?2:4}">${esc((db.content||{})[key]??element.textContent.trim())}</textarea></article>`}).join('')||'<p class="empty">Auf dieser Seite gibt es keine bearbeitbaren Texte.</p>';
+      const pictures=images.map((image,index)=>{const key=`${current.file}:img:${index}`,source=(db.images||{})[key]||image.getAttribute('src')||'';return `<article class="image-field"><img src="${esc(source)}" alt="${esc(image.alt||'Website-Bild')}"><div><strong>Bild ${index+1}</strong><small>${esc(image.alt||'Website-Bild')}</small><label class="file-button">Bild ersetzen<input type="file" accept="image/jpeg,image/png,image/webp" data-image-index="${index}" hidden></label><button type="button" class="text-button" data-reset-image="${index}">Original wiederherstellen</button></div></article>`}).join('')||'<p class="empty">Auf dieser Seite gibt es keine Bilder.</p>';
+      const content=`<section class="editor-intro"><span>${current.icon}</span><div><strong>${current.label}</strong><p>Alle Felder unten stammen direkt aus dieser Frontend-Seite.</p></div><a class="preview-link" href="../${current.file}" target="_blank">Live-Vorschau ↗</a></section><form id="page-form"><section class="editor-section"><div class="section-heading"><div><span>TEXT</span><h2>Überschriften & Texte</h2></div><p>${textNodes.length} bearbeitbare Felder</p></div><div class="content-list">${fields}</div></section><section class="editor-section"><div class="section-heading"><div><span>BILDER</span><h2>Bilder dieser Seite</h2></div><p>${images.length} Bilder</p></div><div class="image-list">${pictures}</div></section><div class="save-bar"><span id="save-status">Noch keine Änderungen gespeichert.</span><button class="save-button" type="submit">Änderungen speichern</button></div></form>`;
+      shell(content,current.label,current.note);
+      const form=document.querySelector('#page-form');
+      form.querySelectorAll('[data-image-index]').forEach(input=>input.addEventListener('change',()=>{const file=input.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Bitte wählen Sie eine Bilddatei aus.');const reader=new FileReader();reader.onload=()=>{input.closest('.image-field').querySelector('img').src=reader.result;input.dataset.value=reader.result};reader.readAsDataURL(file)}));
+      form.querySelectorAll('[data-reset-image]').forEach(button=>button.addEventListener('click',()=>{const data=read();delete(data.images||{})[`${current.file}:img:${button.dataset.resetImage}`];save(data);editor()}));
+      form.addEventListener('submit',event=>{event.preventDefault();const data=read();data.content=data.content||{};data.images=data.images||{};form.querySelectorAll('textarea[data-key]').forEach(field=>data.content[field.dataset.key]=field.value.trim());form.querySelectorAll('[data-image-index]').forEach(input=>{if(input.dataset.value)data.images[`${current.file}:img:${input.dataset.imageIndex}`]=input.dataset.value});save(data);broadcast();document.querySelector('#save-status').textContent='Gespeichert – eine offene Website-Vorschau aktualisiert sich automatisch.'});
+    }catch{shell('<div class="empty">Diese Seite konnte nicht geladen werden. Öffnen Sie das Dashboard über einen lokalen oder veröffentlichten Webserver.</div>',current.label,current.note)}
+  }
+  function settings(){const data=read(),settings=data.settings||{};shell(`<form id="settings-form"><section class="editor-section"><div class="section-heading"><div><span>GRUNDEINSTELLUNGEN</span><h2>Website-Einstellungen</h2></div></div><div class="settings-grid"><label>Website-Name<input name="siteName" value="${esc(settings.siteName||'Herzheim')}"></label><label>Kontakt-E-Mail<input name="email" type="email" value="${esc(settings.email||'heimherz09@gmail.com')}"></label><label>WhatsApp-Nummer<input name="whatsapp" value="${esc(settings.whatsapp||'49XXXXXXXXXX')}"></label><label class="wide">Ankündigungsleiste<textarea name="announcement" rows="3">${esc(settings.announcement||'Ein Hund ist Familienmitglied – wir nehmen uns Zeit für die richtige Entscheidung.')}</textarea></label></div></section><div class="save-bar"><span id="save-status">Diese Angaben erscheinen auf allen öffentlichen Seiten.</span><button class="save-button" type="submit">Einstellungen speichern</button></div></form>`,'Website-Einstellungen','Bearbeiten Sie die globalen Angaben, die auf mehreren Seiten angezeigt werden.');document.querySelector('#settings-form').addEventListener('submit',event=>{event.preventDefault();const data=read();data.settings=Object.fromEntries(new FormData(event.currentTarget).entries());save(data);broadcast();document.querySelector('#save-status').textContent='Gespeichert – eine offene Website-Vorschau aktualisiert sich automatisch.'})}
+  if(current) editor(); else if(view==='settings') settings(); else dashboard();
+})();

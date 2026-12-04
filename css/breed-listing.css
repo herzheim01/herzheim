@@ -1,0 +1,19 @@
+/* Available Breeds — compact, editorial listing cards.
+   Uses the existing DOM classes so the CMS/API renderer remains unchanged. */
+.available-breeds-section .container{max-width:1400px}
+.available-breed-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;align-items:stretch}
+.available-breed-card{position:relative;display:grid;grid-template-columns:42% minmax(0,1fr);min-height:182px;overflow:hidden;border:1px solid #e2e9e0;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(31,61,42,.055);transition:transform .24s ease,box-shadow .24s ease,border-color .24s ease}
+.available-breed-card>img{width:100%;height:100%;min-height:182px;aspect-ratio:auto;object-fit:cover;object-position:center;filter:saturate(.92);transition:transform .5s ease,filter .3s ease}
+.available-breed-card:hover{z-index:1;transform:translateY(-4px);border-color:#c9d9c8;box-shadow:0 17px 34px rgba(29,60,40,.13)}
+.available-breed-card:hover>img{transform:scale(1.055);filter:saturate(1.05)}
+.available-breed-info{display:flex;min-width:0;flex:1;flex-direction:column;align-items:flex-start;padding:18px 17px 16px}
+.available-breed-info .tag{display:inline-flex;max-width:100%;overflow:hidden;padding:5px 8px;border-radius:999px;background:#eef5ec;color:#547252;font-size:8px;font-weight:800;letter-spacing:.07em;line-height:1.2;text-overflow:ellipsis;text-transform:uppercase;white-space:nowrap}
+.available-breed-info h2{min-height:0;margin:10px 0 7px;padding:0;color:#213f2c;font-family:'Playfair Display',serif;font-size:clamp(18px,1.55vw,22px);font-weight:700;line-height:1.15}
+.breed-card-copy{display:-webkit-box;overflow:hidden;margin:0;color:#738076;font-size:11px;line-height:1.55;-webkit-box-orient:vertical;-webkit-line-clamp:2}
+.available-breed-info>a{position:static;display:inline-flex;align-items:center;width:auto;height:auto;margin-top:auto;padding:8px 10px;border:1px solid #d7e4d5;border-radius:8px;background:#f8fbf7;color:#315d42;font-size:10px;font-weight:800;line-height:1.2;place-items:initial;transition:background .2s,border-color .2s,color .2s,transform .2s}
+.available-breed-info>a b{margin-left:6px;font-size:14px;line-height:1;transform:none!important}
+.available-breed-info>a:hover{border-color:#294e3a;background:#294e3a;color:#fff;transform:translateX(2px)}
+@media(min-width:1450px){.available-breed-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}.available-breed-card{grid-template-columns:40% minmax(0,1fr);min-height:174px}.available-breed-card>img{min-height:174px}.available-breed-info{padding:16px}.available-breed-info h2{font-size:19px}}
+@media(max-width:1030px){.available-breed-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}}
+@media(max-width:620px){.available-breed-grid{grid-template-columns:1fr;gap:13px}.available-breed-card{grid-template-columns:132px minmax(0,1fr);min-height:145px;border-radius:14px}.available-breed-card>img{min-height:145px}.available-breed-info{padding:14px 14px 13px}.available-breed-info h2{margin:7px 0 5px;font-size:19px}.breed-card-copy{-webkit-line-clamp:2}.available-breed-info>a{padding:7px 9px;font-size:10px}}
+@media(max-width:380px){.available-breed-card{grid-template-columns:112px minmax(0,1fr)}.available-breed-info{padding:12px}.available-breed-info h2{font-size:17px}.breed-card-copy{font-size:10px}}

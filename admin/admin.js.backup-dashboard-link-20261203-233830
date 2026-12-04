@@ -1,0 +1,290 @@
+(() => {
+  const STORE = 'pfotenherz_cms_v1';
+  const app = document.querySelector('#admin-app');
+  if (!app) return;
+  const pages = [
+    {file:'index.html',label:'Startseite',icon:'⌂',admin:'home.html',note:'Hero, Einleitung, Rassen und Handlungsaufrufe'},
+    {file:'about-us.html',label:'Über uns',icon:'♡',admin:'about.html',note:'Geschichte, Werte und Vorstellung'},
+    {file:'available-breeds.html',label:'Available Breeds',icon:'♧',admin:'breeds.html',note:'Rassefinder, Einleitung und Katalog'},
+    {file:'testimonials.html',label:'Erfahrungen',icon:'☆',admin:'experiences.html',note:'Kundenstimmen und Feedback-Bereich'},
+    {file:'services.html',label:'Unser Ablauf',icon:'→',admin:'process.html',note:'Ablauf, Schritte und Vorbereitung'},
+    {file:'contact.html',label:'Kontakt',icon:'✉',admin:'contact.html',note:'Kontakttexte und Kontaktbilder'},
+    {file:'privacy-policy.html',label:'Datenschutz',icon:'◌',admin:'privacy.html',note:'Datenschutzhinweise und Rechtstexte'}
+  ];
+  const current = pages.find(page => page.file === app.dataset.page);
+  const view = app.dataset.view || 'dashboard';
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const read = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } };
+  const save = data => localStorage.setItem(STORE, JSON.stringify(data));
+  const navigation = () => `<div class="nav-label">SEITEN</div>${pages.map(page => `<a class="side-link ${current?.file===page.file?'active':''}" href="${page.admin}"><span>${page.icon}</span>${page.label}</a>`).join('')}<div class="nav-label">VERWALTUNG</div><a class="side-link ${view==='messages'?'active':''}" href="messages.html"><span>✉</span>Nachrichten</a><a class="side-link ${view==='settings'?'active':''}" href="settings.html"><span>⚙</span>Website-Einstellungen</a>`;
+  const broadcast = () => { try { new BroadcastChannel('pfotenherz-live').postMessage('updated'); } catch {} };
+
+  function shell(content,title,description){
+    app.innerHTML=`<header class="admin-top"><a class="admin-brand" href="index.html"><span>♥</span> Herzheim <b>Admin</b></a><a href="../${current?.file||'index.html'}" target="_blank">Website ansehen ↗</a></header><div class="admin-layout"><aside class="admin-sidebar"><div class="sidebar-title"><span>WEBSITE</span><strong>Seiten bearbeiten</strong><small>Jede Seite hat ihren eigenen Editor.</small></div><nav>${navigation()}</nav></aside><main class="admin-main"><div class="page-head"><div><span class="eyebrow">HERZHEIM / WEBSITE-EDITOR</span><h1>${title}</h1><p>${description}</p></div>${current?`<a class="preview-link" href="../${current.file}" target="_blank">Vorschau öffnen ↗</a>`:''}</div>${content}</main></div>`;
+  }
+
+  function dashboard(){
+    const cards=pages.map(page=>`<a class="page-card" href="${page.admin}"><span>${page.icon}</span><div><strong>${page.label}</strong><small>${page.note}</small></div><b>→</b></a>`).join('');
+    shell(`<section class="dashboard-hero"><div><span>CONTENT MANAGEMENT</span><h2>Ihre Website<br><em>einfach bearbeiten.</em></h2><p>Öffnen Sie eine Seite und bearbeiten Sie dort direkt alle Überschriften, Texte und Bilder dieser Seite.</p></div><div class="hero-mark">♥</div></section><section class="page-grid">${cards}</section><section class="how-it-works"><h2>So funktioniert es</h2><div><article><b>1</b><strong>Seite auswählen</strong><span>Öffnen Sie links die Seite, die Sie ändern möchten.</span></article><article><b>2</b><strong>Inhalte bearbeiten</strong><span>Ändern Sie Texte oder wählen Sie neue Bilder von Ihrem Computer.</span></article><article><b>3</b><strong>Speichern & prüfen</strong><span>Speichern Sie und öffnen Sie die Vorschau der jeweiligen Seite.</span></article></div></section>`,'Dashboard','Ein klarer Einstieg in die Bearbeitung Ihrer öffentlichen Website.');
+  }
+
+  async function editor(){
+    shell('<div class="loading">Seiteninhalte werden geladen …</div>',current.label,current.note);
+    try{
+      const html=await fetch(`../${current.file}`).then(response=>{if(!response.ok)throw Error();return response.text()});
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      const textNodes=[...doc.querySelectorAll('main h1,main h2,main h3,main p,main small,main blockquote,main li')];
+      const images=[...doc.querySelectorAll('main img')];
+      const db=read();
+      const fields=textNodes.map((element,index)=>{const key=element.dataset.cmsKey||`${current.file}:node:${index}`;return `<article class="content-field"><label for="content-${index}"><span>${element.tagName.toLowerCase()}</span>${esc(element.textContent.trim().slice(0,86))}</label><textarea id="content-${index}" data-key="${esc(key)}" rows="${/H[12]/.test(element.tagName)?2:4}">${esc((db.content||{})[key]??element.textContent.trim())}</textarea></article>`}).join('')||'<p class="empty">Auf dieser Seite gibt es keine bearbeitbaren Texte.</p>';
+      const pictures=images.map((image,index)=>{const key=`${current.file}:img:${index}`,source=(db.images||{})[key]||image.getAttribute('src')||'';return `<article class="image-field"><img src="${esc(source)}" alt="${esc(image.alt||'Website-Bild')}"><div><strong>Bild ${index+1}</strong><small>${esc(image.alt||'Website-Bild')}</small><label class="file-button">Bild ersetzen<input type="file" accept="image/jpeg,image/png,image/webp" data-image-index="${index}" hidden></label><button type="button" class="text-button" data-reset-image="${index}">Original wiederherstellen</button></div></article>`}).join('')||'<p class="empty">Auf dieser Seite gibt es keine Bilder.</p>';
+      const content=`<section class="editor-intro"><span>${current.icon}</span><div><strong>${current.label}</strong><p>Alle Felder unten stammen direkt aus dieser Frontend-Seite.</p></div><a class="preview-link" href="../${current.file}" target="_blank">Live-Vorschau ↗</a></section><form id="page-form"><section class="editor-section"><div class="section-heading"><div><span>TEXT</span><h2>Überschriften & Texte</h2></div><p>${textNodes.length} bearbeitbare Felder</p></div><div class="content-list">${fields}</div></section><section class="editor-section"><div class="section-heading"><div><span>BILDER</span><h2>Bilder dieser Seite</h2></div><p>${images.length} Bilder</p></div><div class="image-list">${pictures}</div></section><div class="save-bar"><span id="save-status">Noch keine Änderungen gespeichert.</span><button class="save-button" type="submit">Änderungen speichern</button></div></form>`;
+      shell(content,current.label,current.note);
+      const form=document.querySelector('#page-form');
+      form.querySelectorAll('[data-image-index]').forEach(input=>input.addEventListener('change',()=>{const file=input.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Bitte wählen Sie eine Bilddatei aus.');const reader=new FileReader();reader.onload=()=>{input.closest('.image-field').querySelector('img').src=reader.result;input.dataset.value=reader.result};reader.readAsDataURL(file)}));
+      form.querySelectorAll('[data-reset-image]').forEach(button=>button.addEventListener('click',()=>{const data=read();delete(data.images||{})[`${current.file}:img:${button.dataset.resetImage}`];save(data);editor()}));
+      form.addEventListener('submit',event=>{event.preventDefault();const data=read();data.content=data.content||{};data.images=data.images||{};form.querySelectorAll('textarea[data-key]').forEach(field=>data.content[field.dataset.key]=field.value.trim());form.querySelectorAll('[data-image-index]').forEach(input=>{if(input.dataset.value)data.images[`${current.file}:img:${input.dataset.imageIndex}`]=input.dataset.value});save(data);broadcast();document.querySelector('#save-status').textContent='Gespeichert – eine offene Website-Vorschau aktualisiert sich automatisch.'});
+    }catch{shell('<div class="empty">Diese Seite konnte nicht geladen werden. Öffnen Sie das Dashboard über einen lokalen oder veröffentlichten Webserver.</div>',current.label,current.note)}
+  }
+
+  async function breedsManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+    if(!api){shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Available Breeds','Datenbankverwaltung der 22 Rasseporträts.');return;}
+
+    function login(message=''){
+      shell(`<section class="editor-section" style="max-width:520px"><div class="section-heading"><div><span>ADMINISTRATOR</span><h2>Anmelden</h2></div></div><p>Bitte melden Sie sich an, um die Rassendatenbank zu verwalten.</p><form id="breed-login" class="content-list"><label>Benutzername oder E-Mail<input name="identifier" required autocomplete="username" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label><label>Passwort<input name="password" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label><p id="login-error" style="color:#b33">${esc(message)}</p><button class="save-button" type="submit">Anmelden</button></form></section>`,'Available Breeds','Datenbankverwaltung der 22 Rasseporträts.');
+      document.querySelector('#breed-login').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button');
+        button.disabled=true;button.textContent='Anmeldung läuft …';
+        try{
+          const data=await request('/auth/login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+          if(!data.token)throw Error('Der Server hat kein Anmeldetoken zurückgegeben.');
+          localStorage.setItem(tokenKey,data.token);
+          await load();
+        }catch(error){
+          document.querySelector('#login-error').textContent=error.message;
+          button.disabled=false;button.textContent='Anmelden';
+        }
+      });
+    }
+
+    async function load(){
+      try{
+        const data=await request('/admin/breeds?page=1&limit=100');
+        render(data.breeds||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){location.replace('index.html?returnTo=breeds.html');return;}
+        shell(`<section class="editor-section"><p style="color:#b33">${esc(error.message)}</p><button class="save-button" id="breed-retry">Erneut versuchen</button></section>`,'Available Breeds','Datenbankverwaltung der 22 Rasseporträts.');
+        document.querySelector('#breed-retry').addEventListener('click',load);
+      }
+    }
+
+    function render(breeds){
+      const rows=breeds.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.slug)}</td><td>${esc(b.status)}</td><td><button type="button" class="text-button" data-edit="${Number(b.id)}">Bearbeiten</button><button type="button" class="text-button" data-delete="${Number(b.id)}">Löschen</button></td></tr>`).join('');
+      const field=(label,name,value='',type='text')=>`<label class="content-field">${label}<input name="${name}" type="${type}" value="${esc(value)}" ${name==='name'||name==='slug'?'required':''} style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></label>`;
+      const content=`<section class="editor-intro"><span>♧</span><div><strong>Rassen-Datenbank</strong><p>Änderungen werden direkt in der bestehenden Datenbank gespeichert.</p></div><button class="preview-link" id="breed-logout" type="button">Abmelden</button></section>
+      <section class="editor-section"><div class="section-heading"><div><span>RASSEPORTRÄTS</span><h2>Gespeicherte Rassen</h2></div><p>${breeds.length} Einträge</p></div>
+      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:10px">Name</th><th style="padding:10px">Slug</th><th style="padding:10px">Status</th><th style="padding:10px">Aktionen</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">Noch keine Rassen in der Datenbank.</td></tr>'}</tbody></table></div></section>
+      <form id="breed-form"><section class="editor-section"><div class="section-heading"><div><span>RASSE BEARBEITEN</span><h2 id="breed-form-title">Neue Rasse hinzufügen</h2></div></div>
+      <input type="hidden" name="id"><div class="content-list">
+      ${field('Name','name')}${field('Slug (z. B. golden-retriever)','slug')}${field('Kategorie / Tag','tag')}<input type="hidden" name="image_url"><input type="hidden" name="media_id"><label class="content-field">Bild vom Computer hochladen<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:9px"></label><div id="breed-image-preview" style="display:none;margin:12px 0 18px"><strong>Bildvorschau</strong><img id="breed-preview-img" alt="Bildvorschau" style="display:block;width:100%;max-width:280px;height:180px;object-fit:cover;border-radius:8px;margin-top:8px"><button type="button" id="breed-remove-image" class="text-button">Bild entfernen</button></div>${field('Fakten – Zeile 1','fact1')}${field('Fakten – Zeile 2','fact2')}
+      <label class="content-field">Beschreibung<textarea name="description" rows="4" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="content-field">Status<select name="status" style="display:block;width:100%;padding:10px;margin-top:7px"><option value="published">Veröffentlicht</option><option value="draft">Entwurf</option></select></label>${field('Sortierreihenfolge','sort_order','0','number')}</div>
+      </div><p id="breed-message" role="status"></p><div class="save-bar"><span>Speichern aktualisiert die Datenbank.</span><div><button type="button" class="preview-link" id="breed-reset">Leeren</button> <button class="save-button" type="submit">Rasse speichern</button></div></div></section></form>`;
+      shell(content,'Available Breeds','Verwalten Sie die Rasseneinträge der Available Breeds Seite.');
+      const form=document.querySelector('#breed-form');
+      const previewBox=document.querySelector('#breed-image-preview');
+      const previewImg=document.querySelector('#breed-preview-img');
+      let previewObjectUrl='';
+      const showImagePreview=(url='')=>{
+        if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl='';}
+        if(!url){previewBox.style.display='none';previewImg.removeAttribute('src');return;}
+        previewImg.src=/^https?:\/\//i.test(url)?url:new URL(url,new URL(api).origin).href;
+        previewBox.style.display='block';
+      };
+      form.elements.image_file.addEventListener('change',()=>{
+        const file=form.elements.image_file.files[0];
+        if(file){previewObjectUrl=URL.createObjectURL(file);previewImg.src=previewObjectUrl;previewBox.style.display='block';}
+      });
+      document.querySelector('#breed-remove-image').addEventListener('click',()=>{
+        form.elements.image_url.value='';form.elements.media_id.value='';form.elements.image_file.value='';showImagePreview();
+      });
+      form.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const values=Object.fromEntries(new FormData(form));
+        const id=values.id;
+        const imageFile=values.image_file;
+        delete values.id;
+        delete values.image_file;
+        values.sort_order=Number.parseInt(values.sort_order,10)||0;
+        values.media_id=values.media_id?Number(values.media_id):null;
+        values.image_url=values.image_url||null;
+        try{
+          if(imageFile && imageFile.size){
+            const uploadForm=new FormData();
+            uploadForm.append('image',imageFile);
+            uploadForm.append('alt_text',values.name||'Rassebild');
+            const uploaded=await request('/admin/media/upload',{method:'POST',body:uploadForm});
+            values.image_url=uploaded.media.file_path;
+            values.media_id=uploaded.media.id;
+          }
+          await request('/admin/breeds'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(values)});
+          await load();
+        }catch(error){document.querySelector('#breed-message').textContent=error.message;}
+      });
+      const reset=()=>{form.reset();form.elements.id.value='';form.elements.sort_order.value='0';showImagePreview();document.querySelector('#breed-form-title').textContent='Neue Rasse hinzufügen';};
+      document.querySelector('#breed-reset').addEventListener('click',reset);
+      document.querySelectorAll('[data-edit]').forEach(button=>button.addEventListener('click',()=>{
+        const breed=breeds.find(item=>Number(item.id)===Number(button.dataset.edit));
+        if(!breed)return;
+        Object.keys(breed).forEach(key=>{if(form.elements[key])form.elements[key].value=breed[key]??'';});
+        form.elements.id.value=breed.id;
+        showImagePreview(breed.image_url||'');
+        document.querySelector('#breed-form-title').textContent='Rasse bearbeiten';
+        form.scrollIntoView({behavior:'smooth',block:'start'});
+      }));
+      document.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',async()=>{
+        const breed=breeds.find(item=>Number(item.id)===Number(button.dataset.delete));
+        if(!breed||!confirm(`Möchten Sie „${breed.name}“ wirklich löschen?`))return;
+        try{await request('/admin/breeds/'+encodeURIComponent(breed.id),{method:'DELETE'});await load();}
+        catch(error){alert(error.message);}
+      }));
+      document.querySelector('#breed-logout').addEventListener('click',async()=>{
+        try{await request('/auth/logout',{method:'POST'});}catch{}
+        localStorage.removeItem(tokenKey);location.replace('index.html');
+      });
+    }
+    if(localStorage.getItem(tokenKey))await load();else location.replace('index.html?returnTo=breeds.html');
+  }
+
+  function settings(){const data=read(),settings=data.settings||{};shell(`<form id="settings-form"><section class="editor-section"><div class="section-heading"><div><span>GRUNDEINSTELLUNGEN</span><h2>Website-Einstellungen</h2></div></div><div class="settings-grid"><label>Website-Name<input name="siteName" value="${esc(settings.siteName||'Herzheim')}"></label><label>Kontakt-E-Mail<input name="email" type="email" value="${esc(settings.email||'heimherz09@gmail.com')}"></label><label>WhatsApp-Nummer<input name="whatsapp" value="${esc(settings.whatsapp||'49XXXXXXXXXX')}"></label><label class="wide">Ankündigungsleiste<textarea name="announcement" rows="3">${esc(settings.announcement||'Ein Hund ist Familienmitglied – wir nehmen uns Zeit für die richtige Entscheidung.')}</textarea></label></div></section><div class="save-bar"><span id="save-status">Diese Angaben erscheinen auf allen öffentlichen Seiten.</span><button class="save-button" type="submit">Einstellungen speichern</button></div></form>`,'Website-Einstellungen','Bearbeiten Sie die globalen Angaben, die auf mehreren Seiten angezeigt werden.');document.querySelector('#settings-form').addEventListener('submit',event=>{event.preventDefault();const data=read();data.settings=Object.fromEntries(new FormData(event.currentTarget).entries());save(data);broadcast();document.querySelector('#save-status').textContent='Gespeichert – eine offene Website-Vorschau aktualisiert sich automatisch.'})}
+
+  async function homepageManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+    const pageId=2;
+    if(!api){shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Startseite','Homepage-Verwaltung');return;}
+
+    function login(message=''){
+      shell(`<section class="editor-section" style="max-width:520px"><div class="section-heading"><div><span>ADMINISTRATOR</span><h2>Anmelden</h2></div></div><p>Bitte melden Sie sich an, um die Startseite zu bearbeiten.</p><form id="home-login" class="content-list"><label>Benutzername oder E-Mail<input name="identifier" required autocomplete="username" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label><label>Passwort<input name="password" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label><p id="home-login-error" role="alert" style="color:#b33">${esc(message)}</p><button class="save-button" type="submit">Anmelden</button></form></section>`,'Startseite','Homepage-Verwaltung');
+      document.querySelector('#home-login').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget,button=form.querySelector('button');
+        button.disabled=true;button.textContent='Anmeldung läuft …';
+        try{
+          const data=await request('/auth/login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+          if(!data.token)throw Error('Kein Anmeldetoken erhalten.');
+          localStorage.setItem(tokenKey,data.token);
+          await load();
+        }catch(error){
+          document.querySelector('#home-login-error').textContent=error.message;
+          button.disabled=false;button.textContent='Anmelden';
+        }
+      });
+    }
+
+    async function load(){
+      try{
+        const [pageData,slideData]=await Promise.all([
+          request(`/admin/pages/${pageId}`),
+          request('/admin/hero-slides?page=1&limit=100')
+        ]);
+        render(pageData.sections||pageData.page?.sections||[],slideData.slides||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){location.replace('index.html?returnTo=home.html');return;}
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="home-retry">Erneut versuchen</button></section>`,'Startseite','Homepage-Verwaltung');
+        document.querySelector('#home-retry').addEventListener('click',load);
+      }
+    }
+
+    function render(sections,slides){
+      const sectionCards=sections.map(section=>`<section class="editor-section"><input type="hidden" name="id" value="${Number(section.id)}"><label class="content-field">Abschnittstitel<input name="section_title" value="${esc(section.section_title||'')}" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Inhalt<textarea name="content" rows="5" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(section.content||'')}</textarea></label><small>Schlüssel: ${esc(section.section_key||'')}</small></section>`).join('');
+      const slideRows=slides.map(slide=>`<tr><td style="padding:9px">${esc(slide.title||slide.alt_text||'Bild ohne Titel')}</td><td style="padding:9px">${esc(slide.status||'')}</td><td style="padding:9px"><button type="button" class="text-button" data-slide-delete="${Number(slide.id)}">Löschen</button></td></tr>`).join('');
+      const content=`<section class="editor-intro"><span>♥</span><div><strong>Startseite – Datenbankverwaltung</strong><p>Änderungen werden in der bestehenden Datenbank gespeichert.</p></div><button class="preview-link" id="home-logout" type="button">Abmelden</button></section>
+      <form id="home-sections"><section class="editor-section"><div class="section-heading"><div><span>INHALTE</span><h2>Homepage-Abschnitte</h2></div></div>${sectionCards||'<p class="empty">Noch keine Abschnitte angelegt.</p>'}<p id="section-message" role="status"></p><div class="save-bar"><span>Vorhandene Abschnitte speichern</span><button class="save-button" type="submit">Abschnitte speichern</button></div></section></form>
+      <form id="home-add-section"><section class="editor-section"><div class="section-heading"><div><span>NEUER INHALT</span><h2>Abschnitt hinzufügen</h2></div></div><div class="content-list"><label class="content-field">Schlüssel (z. B. welcome_text)<input name="section_key" required pattern="[a-z0-9_-]+" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Titel<input name="section_title" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Inhalt<textarea name="content" rows="4" style="display:block;width:100%;padding:10px;margin-top:7px"></textarea></label><label class="content-field">Sortierreihenfolge<input name="sort_order" type="number" value="0" required style="display:block;width:100%;padding:10px;margin-top:7px"></label></div><p id="add-section-message" role="status"></p><button class="save-button" type="submit">Abschnitt hinzufügen</button></section></form>
+      <section class="editor-section"><div class="section-heading"><div><span>BILDER</span><h2>Hero-Slider</h2></div><p>${slides.length} Einträge</p></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:9px">Titel / Alternativtext</th><th style="padding:9px">Status</th><th style="padding:9px">Aktion</th></tr></thead><tbody>${slideRows||'<tr><td colspan="3" class="empty">Noch keine Hero-Bilder gespeichert.</td></tr>'}</tbody></table></div></section>
+      <form id="home-add-slide"><section class="editor-section"><div class="section-heading"><div><span>NEUES BILD</span><h2>Hero-Bild hinzufügen</h2></div></div><div class="content-list"><label class="content-field">Bild vom Computer auswählen<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><div id="hero-image-preview" style="margin:12px 0"></div><label class="content-field">Alternativtext<input name="alt_text" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Titel<input name="title" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Beschreibung<textarea name="description" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px"></textarea></label><label class="content-field">Button-Text<input name="button_text" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Button-Link<input name="button_link" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Sortierreihenfolge<input name="sort_order" type="number" value="${slides.length}" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Status<select name="status" style="display:block;width:100%;padding:10px;margin-top:7px"><option value="active">Aktiv</option><option value="inactive">Inaktiv</option></select></label></div><p id="slide-message" role="status"></p><button class="save-button" type="submit">Hero-Bild speichern</button></section></form>`;
+      shell(content,'Startseite','Homepage-Inhalte und Hero-Slider direkt in der Datenbank verwalten.');
+      document.querySelector('#home-logout').addEventListener('click',()=>{localStorage.removeItem(tokenKey);location.replace('index.html');});
+      document.querySelector('#home-add-slide [name="image_file"]').addEventListener('change',event=>{
+        const file=event.currentTarget.files[0];
+        const preview=document.querySelector('#hero-image-preview');
+        if(!file){preview.innerHTML='';return;}
+        const imageUrl=URL.createObjectURL(file);
+        preview.innerHTML=`<img src="${imageUrl}" alt="Bildvorschau" style="display:block;max-width:100%;max-height:240px;border-radius:8px;object-fit:contain">`;
+      });
+      document.querySelector('#home-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const status=document.querySelector('#section-message');
+        try{
+          const cards=[...event.currentTarget.querySelectorAll('.editor-section')];
+          for(const card of cards){
+            const id=card.querySelector('[name="id"]')?.value;
+            if(!id)continue;
+            await request(`/admin/pages/sections/${id}`,{method:'PUT',body:JSON.stringify({section_title:card.querySelector('[name="section_title"]').value,content:card.querySelector('[name="content"]').value})});
+          }
+          status.textContent='Abschnitte erfolgreich gespeichert.';
+        }catch(error){status.textContent=error.message;}
+      });
+      document.querySelector('#home-add-section').addEventListener('submit',async event=>{
+        event.preventDefault();const form=event.currentTarget,status=document.querySelector('#add-section-message');
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          await request(`/admin/pages/${pageId}/sections`,{method:'POST',body:JSON.stringify({...values,sort_order:Number(values.sort_order)})});
+          await load();
+        }catch(error){status.textContent=error.message;}
+      });
+      document.querySelector('#home-add-slide').addEventListener('submit',async event=>{
+        event.preventDefault();const form=event.currentTarget,status=document.querySelector('#slide-message');
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          const imageFile=values.image_file;
+          delete values.image_file;
+          if(!imageFile || !imageFile.size)throw Error('Bitte wählen Sie zuerst ein Bild aus.');
+          const uploadForm=new FormData();
+          uploadForm.append('image',imageFile);
+          uploadForm.append('alt_text',values.alt_text||values.title||'Hero-Bild');
+          const uploaded=await request('/admin/media/upload',{method:'POST',body:uploadForm});
+          values.media_id=uploaded.media.id;
+          values.image_url=uploaded.media.file_path;
+          await request('/admin/hero-slides',{method:'POST',body:JSON.stringify({...values,sort_order:Number(values.sort_order)})});
+          await load();
+        }catch(error){status.textContent=error.message;}
+      });
+      document.querySelectorAll('[data-slide-delete]').forEach(button=>button.addEventListener('click',async()=>{
+        if(!confirm('Dieses Hero-Bild wirklich löschen?'))return;
+        try{await request(`/admin/hero-slides/${button.dataset.slideDelete}`,{method:'DELETE'});await load();}
+        catch(error){alert(error.message);}
+      }));
+    }
+    await load();
+  }
+
+  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
+})();
