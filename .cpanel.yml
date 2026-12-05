@@ -1,0 +1,6 @@
+---
+deployment:
+  tasks:
+    - /bin/mkdir -p /home/herzafep/public_html
+    - /bin/cp -f index.html about-us.html available-breeds.html breeds.html blog.html blog-post.html contact.html privacy-policy.html services.html testimonials.html /home/herzafep/public_html/
+    - /usr/bin/find admin css fonts img js -type f ! -iname '*backup*' -exec /bin/cp --parents -f {} /home/herzafep/public_html/ \;
