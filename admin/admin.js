@@ -16,7 +16,7 @@
   const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
   const read = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } };
   const save = data => localStorage.setItem(STORE, JSON.stringify(data));
-  const navigation = () => `<div class="nav-label">SEITEN</div>${pages.map(page => `<a class="side-link ${current?.file===page.file?'active':''}" href="${page.admin}"><span>${page.icon}</span>${page.label}</a>`).join('')}<div class="nav-label">VERWALTUNG</div><a class="side-link ${view==='messages'?'active':''}" href="messages.html"><span>✉</span>Nachrichten</a><a class="side-link" href="blog.html"><span>▤</span>Blog</a><a class="side-link ${view==='settings'?'active':''}" href="settings.html"><span>⚙</span>Website-Einstellungen</a>`;
+  const navigation = () => `<div class="nav-label">SEITEN</div>${pages.map(page => `<a class="side-link ${current?.file===page.file?'active':''}" href="${page.admin}"><span>${page.icon}</span>${page.label}</a>`).join('')}<div class="nav-label">VERWALTUNG</div><a class="side-link ${view==='messages'?'active':''}" href="messages.html"><span>✉</span>Nachrichten</a><a class="side-link" href="blog.html"><span>▤</span>Blog</a><a class="side-link ${view==='settings'?'active':''}" href="settings.html"><span>⚙</span>Website-Einstellungen</a><a class="side-link" href="users.html"><span>♙</span>Benutzerverwaltung</a>`;
   const broadcast = () => { try { new BroadcastChannel('pfotenherz-live').postMessage('updated'); } catch {} };
 
   function shell(content,title,description){

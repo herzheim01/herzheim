@@ -142,3 +142,79 @@ body{background:#f6f7f2;color:#26382d;font-size:13px;-webkit-font-smoothing:anti
     grid-column: auto;
   }
 }
+
+/* User invitation management */
+.users-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  font-size: 13px;
+}
+
+.users-table th,
+.users-table td {
+  padding: 13px 12px;
+  border-bottom: 1px solid #e8eee6;
+  text-align: left;
+  vertical-align: middle;
+}
+
+.users-table th {
+  color: #607260;
+  background: #f6f8f5;
+  font-weight: 700;
+}
+
+.users-table .user-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.user-status.pending {
+  color: #805b16;
+  background: #fff3d5;
+}
+
+.user-status.accepted {
+  color: #28633b;
+  background: #e5f4e8;
+}
+
+.user-status.revoked {
+  color: #8a3d3d;
+  background: #fbe9e9;
+}
+
+.user-status.expired {
+  color: #626b65;
+  background: #edf0ed;
+}
+
+.text-button {
+  padding: 7px 10px;
+  border: 1px solid #e2caca;
+  border-radius: 7px;
+  background: #fff;
+  color: #a04444;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.text-button:hover {
+  background: #fff5f5;
+}
+
+@media (max-width: 760px) {
+  .users-table {
+    font-size: 12px;
+  }
+
+  .users-table th,
+  .users-table td {
+    padding: 10px 8px;
+  }
+}

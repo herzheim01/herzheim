@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Einladung annehmen | Herzheim</title>
+  <link rel="stylesheet" href="admin.css">
+  <style>
+    body{min-height:100vh;display:grid;place-items:center;padding:22px}
+    .accept-card{width:min(100%,520px);padding:34px;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 15px 45px rgba(31,57,40,.08)}
+    .accept-card h1{font-family:Georgia,serif;color:#294e3a}
+    .accept-card p{color:var(--muted);line-height:1.7}
+    .accept-card label{display:block;margin:18px 0 7px;font-weight:600}
+    .accept-card input{width:100%;padding:13px;border:1px solid var(--line);border-radius:8px;font:inherit}
+    .accept-card button{margin-top:22px}
+    #accept-feedback{min-height:24px;color:#b33}
+  </style>
+</head>
+<body>
+  <main class="accept-card">
+    <a class="admin-brand" href="../index.html"><span>♥</span> Herzheim</a>
+    <h1>Einladung annehmen</h1>
+    <p>Erstellen Sie Ihr persönliches Passwort, um Ihren Administratorzugang zu aktivieren.</p>
+    <form id="accept-form">
+      <label for="password">Neues Passwort</label>
+      <input id="password" name="password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+      <label for="confirm-password">Passwort bestätigen</label>
+      <input id="confirm-password" type="password" minlength="12" maxlength="128" autocomplete="new-password" required>
+      <p id="accept-feedback" role="status"></p>
+      <button class="save-button" type="submit">Konto aktivieren</button>
+    </form>
+    <p><a href="index.html">Zur Administrator-Anmeldung</a></p>
+  </main>
+  <script src="../js/api.js"></script>
+  <script src="accept-invitation.js" defer></script>
+</body>
+</html>
