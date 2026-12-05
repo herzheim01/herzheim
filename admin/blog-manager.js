@@ -46,6 +46,7 @@
             <a class="side-link" href="messages.html"><span>✉</span>Nachrichten</a>
             <a class="side-link active" href="blog.html"><span>▤</span>Blog</a>
             <a class="side-link" href="settings.html"><span>⚙</span>Website-Einstellungen</a>
+            <a class="side-link" href="email-settings.html"><span>✉</span>E-Mail-Einstellungen</a>
           </nav>
         </aside>
         <main class="admin-main">
