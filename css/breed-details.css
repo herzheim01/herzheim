@@ -1,0 +1,34 @@
+
+.breed-detail-hero { padding-bottom: 48px; }
+.breed-detail-section { min-height: 420px; }
+.breed-status { text-align: center; padding: 48px 12px; color: #52645a; }
+.breed-detail-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr); gap: 48px; align-items: start; }
+.breed-main-image-wrap { overflow: hidden; border-radius: 18px; background: #f1f0e9; aspect-ratio: 4 / 3; }
+.breed-main-image-wrap img { width: 100%; height: 100%; display: block; object-fit: cover; }
+.breed-gallery-thumbnails { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+.breed-gallery-thumbnails button { width: 78px; height: 68px; padding: 0; border: 2px solid transparent; border-radius: 9px; overflow: hidden; background: #eee; cursor: pointer; }
+.breed-gallery-thumbnails button.is-active { border-color: #294e3a; }
+.breed-gallery-thumbnails img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.breed-overview h2 { font-family: "Playfair Display", serif; font-size: clamp(2rem, 4vw, 3rem); margin: 12px 0; color: #294e3a; }
+.breed-description { line-height: 1.8; color: #536258; }
+.breed-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
+.breed-fact { background: #f6f5ef; border-radius: 12px; padding: 14px; }
+.breed-fact strong, .breed-fact span { display: block; }
+.breed-fact strong { color: #294e3a; margin-bottom: 5px; }
+.breed-fact span { color: #59645c; font-size: .94rem; }
+.breed-characteristics { margin-top: 76px; }
+.breed-characteristics h2, .breed-detail-cta h2 { font-family: "Playfair Display", serif; color: #294e3a; }
+.breed-characteristics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
+.breed-characteristic { padding: 22px; border: 1px solid #e7e7df; border-radius: 14px; }
+.breed-characteristic h3 { color: #294e3a; margin: 0 0 8px; }
+.breed-characteristic p { margin: 0; color: #59645c; line-height: 1.7; }
+.breed-detail-cta { margin-top: 64px; padding: 36px; border-radius: 18px; background: #f6f5ef; text-align: center; }
+.breed-detail-cta p { color: #59645c; }
+@media (max-width: 800px) {
+  .breed-detail-top { grid-template-columns: 1fr; gap: 30px; }
+  .breed-characteristics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 520px) {
+  .breed-facts, .breed-characteristics-grid { grid-template-columns: 1fr; }
+  .breed-detail-cta { padding: 24px 18px; }
+}

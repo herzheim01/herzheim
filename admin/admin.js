@@ -103,6 +103,15 @@
       <input type="hidden" name="id"><div class="content-list">
       ${field('Name','name')}${field('Slug (z. B. golden-retriever)','slug')}${field('Kategorie / Tag','tag')}<input type="hidden" name="image_url"><input type="hidden" name="media_id"><label class="content-field">Bild vom Computer hochladen<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:9px"></label><div id="breed-image-preview" style="display:none;margin:12px 0 18px"><strong>Bildvorschau</strong><img id="breed-preview-img" alt="Bildvorschau" style="display:block;width:100%;max-width:280px;height:180px;object-fit:cover;border-radius:8px;margin-top:8px"><button type="button" id="breed-remove-image" class="text-button">Bild entfernen</button></div>${field('Fakten – Zeile 1','fact1')}${field('Fakten – Zeile 2','fact2')}
       <label class="content-field">Beschreibung<textarea name="description" rows="4" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
+      <h3>Rassemerkmale</h3>
+      <label class="content-field">Temperament<textarea name="temperament" rows="3" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
+      ${field('Größe','size_info')}
+      <label class="content-field">Fellpflege<textarea name="grooming" rows="3" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
+      <label class="content-field">Bewegungsbedarf<textarea name="exercise" rows="3" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
+      ${field('Lebenserwartung','lifespan')}
+      <h3>Weitere Galeriebilder</h3>
+      <label class="content-field">Bilder hochladen (mehrere möglich)<input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp" multiple style="display:block;width:100%;margin-top:9px"></label>
+      <label class="content-field">Galerie-Bildpfade (ein Pfad pro Zeile)<textarea name="gallery_json" rows="5" placeholder="/uploads/bild1.jpg" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
       <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="content-field">Status<select name="status" style="display:block;width:100%;padding:10px;margin-top:7px"><option value="published">Veröffentlicht</option><option value="draft">Entwurf</option></select></label>${field('Sortierreihenfolge','sort_order','0','number')}</div>
       </div><p id="breed-message" role="status"></p><div class="save-bar"><span>Speichern aktualisiert die Datenbank.</span><div><button type="button" class="preview-link" id="breed-reset">Leeren</button> <button class="save-button" type="submit">Rasse speichern</button></div></div></section></form>`;
       shell(content,'Available Breeds','Verwalten Sie die Rasseneinträge der Available Breeds Seite.');
@@ -128,8 +137,12 @@
         const values=Object.fromEntries(new FormData(form));
         const id=values.id;
         const imageFile=values.image_file;
+        const galleryFiles=form.elements.gallery_files.files;
         delete values.id;
         delete values.image_file;
+        delete values.gallery_files;
+        values.gallery_json=(values.gallery_json||'').split(/\r?\n/).map(path=>path.trim()).filter(Boolean);
+        if(values.gallery_json.length+galleryFiles.length>30)throw Error('Die Galerie darf höchstens 30 Bilder enthalten.');
         values.sort_order=Number.parseInt(values.sort_order,10)||0;
         values.media_id=values.media_id?Number(values.media_id):null;
         values.image_url=values.image_url||null;
@@ -142,6 +155,14 @@
             values.image_url=uploaded.media.file_path;
             values.media_id=uploaded.media.id;
           }
+          for(const file of galleryFiles){
+            if(!file.size)continue;
+            const uploadForm=new FormData();
+            uploadForm.append('image',file);
+            uploadForm.append('alt_text',(values.name||'Rasse')+' – Galerie');
+            const uploaded=await request('/admin/media/upload',{method:'POST',body:uploadForm});
+            values.gallery_json.push(uploaded.media.file_path);
+          }
           await request('/admin/breeds'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(values)});
           await load();
         }catch(error){document.querySelector('#breed-message').textContent=error.message;}
@@ -151,7 +172,15 @@
       document.querySelectorAll('[data-edit]').forEach(button=>button.addEventListener('click',()=>{
         const breed=breeds.find(item=>Number(item.id)===Number(button.dataset.edit));
         if(!breed)return;
-        Object.keys(breed).forEach(key=>{if(form.elements[key])form.elements[key].value=breed[key]??'';});
+        Object.keys(breed).forEach(key=>{
+          if(key==='gallery_json'&&form.elements.gallery_json){
+            let gallery=breed.gallery_json??breed.gallery??[];
+            if(typeof gallery==='string'){try{gallery=JSON.parse(gallery)}catch{gallery=[]}}
+            form.elements.gallery_json.value=Array.isArray(gallery)?gallery.join('\n'):'';
+          }else if(form.elements[key]){
+            form.elements[key].value=breed[key]??'';
+          }
+        });
         form.elements.id.value=breed.id;
         showImagePreview(breed.image_url||'');
         document.querySelector('#breed-form-title').textContent='Rasse bearbeiten';
