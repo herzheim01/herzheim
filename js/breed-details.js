@@ -19,36 +19,6 @@
     }
   }
 
-  function addFact(container, label, value) {
-    if (!value) return;
-    const item = document.createElement("div");
-    item.className = "breed-fact";
-
-    const heading = document.createElement("strong");
-    heading.textContent = label;
-
-    const detail = document.createElement("span");
-    detail.textContent = value;
-
-    item.append(heading, detail);
-    container.appendChild(item);
-  }
-
-  function addCharacteristic(container, heading, value) {
-    if (!value) return;
-    const item = document.createElement("article");
-    item.className = "breed-characteristic";
-
-    const title = document.createElement("h3");
-    title.textContent = heading;
-
-    const detail = document.createElement("p");
-    detail.textContent = value;
-
-    item.append(title, detail);
-    container.appendChild(item);
-  }
-
   function galleryItems(breed) {
     let gallery = breed.gallery || breed.gallery_json || [];
 
@@ -83,36 +53,65 @@
   }
 
   function displayBreed(breed) {
-    document.title = `${breed.name || "Rasseportrait"} | Herzheim`;
+    const name = breed.name || "Dog Breed";
+    document.title = `Buy ${name} puppies | Herzheim`;
 
-    byId("breed-title").textContent = breed.name || "Rasseportrait";
-    byId("breed-name").textContent = breed.name || "";
-    byId("breed-breadcrumb").textContent = breed.name || "Rasseportrait";
-    byId("breed-intro").textContent = breed.tag || "Lernen Sie diese besondere Rasse näher kennen.";
-    byId("breed-description").textContent = breed.description || "Weitere Informationen zu dieser Rasse erhalten Sie gerne in einem persönlichen Gespräch.";
+    byId("breed-title").textContent = `Buy ${name} puppies`;
+    byId("breed-intro").textContent = breed.tag || "";
+    byId("breed-intro").hidden = !breed.tag;
+    byId("breed-breadcrumb").textContent = name;
 
-    const tag = byId("breed-tag");
-    if (breed.tag) {
-      tag.textContent = breed.tag;
-      tag.hidden = false;
-    }
+    byId("breed-tag").hidden = true;
+    byId("breed-name").hidden = true;
 
-    const inquiryUrl = `contact.html?breed=${encodeURIComponent(breed.name || "")}`;
+    const description = byId("breed-description");
+    description.textContent = breed.description || "";
+    description.hidden = !breed.description;
+
+    const traits = byId("breed-traits");
+    traits.replaceChildren();
+
+    [breed.trait1, breed.trait2, breed.trait3, breed.trait4]
+      .filter((trait) => typeof trait === "string" && trait.trim())
+      .forEach((trait) => {
+        const item = document.createElement("li");
+        item.textContent = trait.trim();
+        traits.appendChild(item);
+      });
+
+    traits.hidden = traits.children.length === 0;
+
+    const price = byId("breed-price");
+    const hasPrice = breed.puppy_price !== null &&
+      breed.puppy_price !== undefined &&
+      String(breed.puppy_price).trim() !== "" &&
+      Number.isFinite(Number(breed.puppy_price));
+
+    price.textContent = hasPrice
+      ? `Price: ${new Intl.NumberFormat("en-IE", {
+          style: "currency",
+          currency: "EUR"
+        }).format(Number(breed.puppy_price))}`
+      : "";
+    price.hidden = !hasPrice;
+
+    const colors = byId("breed-colors");
+    colors.textContent = breed.desired_colors
+      ? `Desired colors: ${breed.desired_colors}`
+      : "";
+    colors.hidden = !breed.desired_colors;
+
+    const needs = byId("breed-needs");
+    const needsText = [];
+
+    if (breed.exercise) needsText.push(`Exercise: ${breed.exercise}`);
+    if (breed.grooming) needsText.push(`Coat care: ${breed.grooming}`);
+
+    needs.textContent = needsText.join(" ");
+    needs.hidden = needsText.length === 0;
+
+    const inquiryUrl = `contact.html?breed=${encodeURIComponent(name)}`;
     byId("breed-inquiry").href = inquiryUrl;
-    byId("breed-inquiry-bottom").href = inquiryUrl;
-
-    const facts = byId("breed-facts");
-    facts.replaceChildren();
-    addFact(facts, "Größe", breed.size_info);
-    addFact(facts, "Lebenserwartung", breed.lifespan);
-    addFact(facts, "Besonderheit", breed.fact1);
-    addFact(facts, "Weitere Information", breed.fact2);
-
-    const characteristics = byId("breed-characteristics-grid");
-    characteristics.replaceChildren();
-    addCharacteristic(characteristics, "Temperament", breed.temperament);
-    addCharacteristic(characteristics, "Fellpflege", breed.grooming);
-    addCharacteristic(characteristics, "Bewegung", breed.exercise);
 
     const images = galleryItems(breed);
     const mainImage = byId("breed-main-image");
@@ -121,17 +120,17 @@
 
     if (images.length) {
       mainImage.src = images[0];
-      mainImage.alt = `${breed.name || "Hunderasse"} – Foto`;
+      mainImage.alt = `${name} – photo`;
       mainImage.onerror = () => {
         mainImage.removeAttribute("src");
-        mainImage.alt = "Foto derzeit nicht verfügbar";
+        mainImage.alt = "Photo currently unavailable";
       };
 
       images.forEach((src, index) => {
         const button = document.createElement("button");
         button.type = "button";
         button.className = index === 0 ? "is-active" : "";
-        button.setAttribute("aria-label", `Foto ${index + 1} anzeigen`);
+        button.setAttribute("aria-label", `Show photo ${index + 1}`);
 
         const image = document.createElement("img");
         image.src = src;
@@ -142,8 +141,10 @@
         button.appendChild(image);
         button.addEventListener("click", () => {
           mainImage.src = src;
-          mainImage.alt = `${breed.name || "Hunderasse"} – Foto ${index + 1}`;
-          thumbnails.querySelectorAll("button").forEach((item) => item.classList.remove("is-active"));
+          mainImage.alt = `${name} – photo ${index + 1}`;
+          thumbnails.querySelectorAll("button").forEach((item) => {
+            item.classList.remove("is-active");
+          });
           button.classList.add("is-active");
         });
 
@@ -151,7 +152,7 @@
       });
     } else {
       mainImage.removeAttribute("src");
-      mainImage.alt = "Für diese Rasse ist derzeit kein Foto verfügbar.";
+      mainImage.alt = `No photo currently available for ${name}.`;
     }
 
     byId("breed-status").hidden = true;
@@ -160,12 +161,12 @@
 
   async function loadBreed() {
     if (!slug || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
-      showError("Bitte wählen Sie eine gültige Hunderasse aus der Rasseübersicht.");
+      showError("Please select a valid dog breed from the breed overview.");
       return;
     }
 
     if (!apiBase) {
-      showError("Die Verbindung zur Website-Datenbank ist derzeit nicht konfiguriert.");
+      showError("The connection to the website database is not configured.");
       return;
     }
 
@@ -176,14 +177,14 @@
       const result = await response.json();
 
       if (!response.ok || !result.success || !result.breed) {
-        showError("Diese Rasse konnte leider nicht gefunden werden.");
+        showError("This breed could not be found.");
         return;
       }
 
       displayBreed(result.breed);
     } catch (error) {
       console.error("Breed detail loading error:", error);
-      showError("Die Rasseinformationen konnten nicht geladen werden. Bitte versuchen Sie es später erneut.");
+      showError("Breed information could not be loaded. Please try again later.");
     }
   }
 

@@ -103,6 +103,13 @@
       <input type="hidden" name="id"><div class="content-list">
       ${field('Name','name')}${field('Slug (z. B. golden-retriever)','slug')}${field('Kategorie / Tag','tag')}<input type="hidden" name="image_url"><input type="hidden" name="media_id"><label class="content-field">Bild vom Computer hochladen<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:9px"></label><div id="breed-image-preview" style="display:none;margin:12px 0 18px"><strong>Bildvorschau</strong><img id="breed-preview-img" alt="Bildvorschau" style="display:block;width:100%;max-width:280px;height:180px;object-fit:cover;border-radius:8px;margin-top:8px"><button type="button" id="breed-remove-image" class="text-button">Bild entfernen</button></div>${field('Fakten – Zeile 1','fact1')}${field('Fakten – Zeile 2','fact2')}
       <label class="content-field">Beschreibung<textarea name="description" rows="4" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
+      <h3>Welpen-Angebot und Persönlichkeit</h3>
+      ${field('Welpenpreis (€)','puppy_price','','number').replace('type="number"', 'type="number" min="0" step="0.01"')}
+      ${field('Gewünschte Fellfarben','desired_colors')}
+      ${field('Persönlichkeitsmerkmal 1','trait1')}
+      ${field('Persönlichkeitsmerkmal 2','trait2')}
+      ${field('Persönlichkeitsmerkmal 3','trait3')}
+      ${field('Persönlichkeitsmerkmal 4','trait4')}
       <h3>Rassemerkmale</h3>
       <label class="content-field">Temperament<textarea name="temperament" rows="3" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
       ${field('Größe','size_info')}

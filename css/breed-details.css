@@ -1,34 +1,302 @@
-
-.breed-detail-hero { padding-bottom: 48px; }
-.breed-detail-section { min-height: 420px; }
+.breed-detail-hero {
+  padding: 65px 0 42px;
+  background: linear-gradient(135deg, #f7f6f0 0%, #edf1e9 100%);
+}
+.breed-detail-hero .container { max-width: 1200px; }
+.breed-detail-hero h1 {
+  max-width: 850px;
+  font-size: clamp(2.4rem, 5vw, 4rem);
+  line-height: 1.12;
+  margin: 14px 0;
+}
+.breed-detail-hero #breed-intro {
+  max-width: 700px;
+  font-size: 1.12rem;
+  line-height: 1.7;
+  color: #59685e;
+}
+.breed-detail-section { min-height: 420px; padding-top: 55px; }
+.breed-detail-section > .container { max-width: 1200px; }
 .breed-status { text-align: center; padding: 48px 12px; color: #52645a; }
-.breed-detail-top { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(300px, .95fr); gap: 48px; align-items: start; }
-.breed-main-image-wrap { overflow: hidden; border-radius: 18px; background: #f1f0e9; aspect-ratio: 4 / 3; }
-.breed-main-image-wrap img { width: 100%; height: 100%; display: block; object-fit: cover; }
-.breed-gallery-thumbnails { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
-.breed-gallery-thumbnails button { width: 78px; height: 68px; padding: 0; border: 2px solid transparent; border-radius: 9px; overflow: hidden; background: #eee; cursor: pointer; }
-.breed-gallery-thumbnails button.is-active { border-color: #294e3a; }
-.breed-gallery-thumbnails img { width: 100%; height: 100%; object-fit: cover; display: block; }
-.breed-overview h2 { font-family: "Playfair Display", serif; font-size: clamp(2rem, 4vw, 3rem); margin: 12px 0; color: #294e3a; }
-.breed-description { line-height: 1.8; color: #536258; }
-.breed-facts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 24px 0; }
-.breed-fact { background: #f6f5ef; border-radius: 12px; padding: 14px; }
+
+.breed-detail-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.12fr) minmax(320px, .88fr);
+  gap: clamp(30px, 5vw, 68px);
+  align-items: start;
+}
+.breed-gallery { min-width: 0; }
+.breed-main-image-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 22px;
+  background: #f1f0e9;
+  aspect-ratio: 5 / 4;
+  box-shadow: 0 18px 45px rgba(35, 57, 42, .12);
+}
+.breed-main-image-wrap img {
+  width: 100%;
+  height: 100%;
+  display: block;
+  object-fit: cover;
+  transition: transform .5s ease;
+}
+.breed-main-image-wrap:hover img { transform: scale(1.025); }
+
+.breed-gallery-thumbnails {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 11px;
+  margin-top: 16px;
+}
+.breed-gallery-thumbnails button {
+  width: 100%;
+  aspect-ratio: 1;
+  height: auto;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  overflow: hidden;
+  background: #eee;
+  cursor: pointer;
+  opacity: .78;
+  transition: opacity .2s ease, border-color .2s ease, transform .2s ease;
+}
+.breed-gallery-thumbnails button:hover { opacity: 1; transform: translateY(-2px); }
+.breed-gallery-thumbnails button.is-active {
+  border-color: #294e3a;
+  opacity: 1;
+}
+.breed-gallery-thumbnails img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.breed-overview {
+  padding: 12px 0 8px;
+}
+.breed-overview .tag { display: inline-flex; margin-bottom: 12px; }
+.breed-overview h2 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(2rem, 3.5vw, 3.1rem);
+  line-height: 1.15;
+  margin: 8px 0 18px;
+  color: #294e3a;
+}
+.breed-description {
+  font-size: 1.04rem;
+  line-height: 1.9;
+  color: #59665d;
+  margin: 0 0 24px;
+}
+.breed-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 26px 0 30px;
+}
+.breed-fact {
+  background: #f7f7f2;
+  border: 1px solid #e9ebe3;
+  border-radius: 14px;
+  padding: 16px;
+  min-width: 0;
+}
 .breed-fact strong, .breed-fact span { display: block; }
-.breed-fact strong { color: #294e3a; margin-bottom: 5px; }
-.breed-fact span { color: #59645c; font-size: .94rem; }
-.breed-characteristics { margin-top: 76px; }
-.breed-characteristics h2, .breed-detail-cta h2 { font-family: "Playfair Display", serif; color: #294e3a; }
-.breed-characteristics-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; margin-top: 24px; }
-.breed-characteristic { padding: 22px; border: 1px solid #e7e7df; border-radius: 14px; }
-.breed-characteristic h3 { color: #294e3a; margin: 0 0 8px; }
-.breed-characteristic p { margin: 0; color: #59645c; line-height: 1.7; }
-.breed-detail-cta { margin-top: 64px; padding: 36px; border-radius: 18px; background: #f6f5ef; text-align: center; }
-.breed-detail-cta p { color: #59645c; }
+.breed-fact strong {
+  color: #294e3a;
+  font-size: .91rem;
+  margin-bottom: 6px;
+}
+.breed-fact span {
+  color: #647067;
+  font-size: .94rem;
+  line-height: 1.55;
+  overflow-wrap: anywhere;
+}
+#breed-inquiry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 15px 27px;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 9px 22px rgba(41, 78, 58, .17);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+#breed-inquiry:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 28px rgba(41, 78, 58, .23);
+}
+
+.breed-characteristics {
+  margin-top: 90px;
+  padding-top: 55px;
+  border-top: 1px solid #e9ebe5;
+}
+.breed-characteristics > .eyebrow { margin-bottom: 10px; }
+.breed-characteristics h2,
+.breed-detail-cta h2 {
+  font-family: "Playfair Display", serif;
+  color: #294e3a;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 1.2;
+}
+.breed-characteristics-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 18px;
+  margin-top: 28px;
+}
+.breed-characteristic {
+  padding: 26px;
+  border: 1px solid #e8eae3;
+  border-radius: 17px;
+  background: #fff;
+  box-shadow: 0 8px 25px rgba(34, 53, 39, .045);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+.breed-characteristic:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 14px 32px rgba(34, 53, 39, .09);
+}
+.breed-characteristic h3 { color: #294e3a; margin: 0 0 10px; font-size: 1.08rem; }
+.breed-characteristic p { margin: 0; color: #647067; line-height: 1.8; }
+
+.breed-detail-cta {
+  margin-top: 75px;
+  padding: clamp(30px, 5vw, 58px);
+  border-radius: 22px;
+  background: linear-gradient(135deg, #f3f5ee, #e9efe7);
+  text-align: center;
+}
+.breed-detail-cta h2 { margin: 0 0 12px; }
+.breed-detail-cta p {
+  max-width: 620px;
+  margin: 0 auto 24px;
+  color: #59665d;
+  line-height: 1.8;
+}
+.breed-detail-cta .btn { display: inline-flex; }
+
 @media (max-width: 800px) {
-  .breed-detail-top { grid-template-columns: 1fr; gap: 30px; }
+  .breed-detail-hero { padding-top: 48px; }
+  .breed-detail-top { grid-template-columns: 1fr; gap: 34px; }
+  .breed-gallery { max-width: 100%; }
+  .breed-characteristics { margin-top: 60px; padding-top: 42px; }
   .breed-characteristics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 520px) {
+  .breed-detail-section { padding-top: 32px; }
+  .breed-detail-hero { padding: 42px 0 30px; }
   .breed-facts, .breed-characteristics-grid { grid-template-columns: 1fr; }
-  .breed-detail-cta { padding: 24px 18px; }
+  .breed-gallery-thumbnails { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
+  .breed-detail-cta { padding: 30px 20px; margin-top: 48px; }
+  #breed-inquiry { width: 100%; }
+}
+
+/* Individual breed puppy offer layout */
+.breed-detail-hero h1 {
+  color: #294e3a;
+}
+
+.breed-overview {
+  padding: 12px 0 8px;
+}
+
+.breed-overview h2 {
+  font-family: "Playfair Display", serif;
+  font-size: clamp(2rem, 3.5vw, 3rem);
+  line-height: 1.2;
+  color: #294e3a;
+  margin: 0 0 18px;
+}
+
+.breed-description {
+  font-size: 1.04rem;
+  line-height: 1.85;
+  color: #59665d;
+  margin: 0 0 22px;
+}
+
+.breed-traits {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 18px;
+  list-style: none;
+  padding: 0;
+  margin: 24px 0;
+}
+
+.breed-traits li {
+  position: relative;
+  padding: 11px 14px 11px 34px;
+  border-radius: 10px;
+  background: #f4f6f0;
+  color: #405849;
+  font-weight: 600;
+}
+
+.breed-traits li::before {
+  content: "✓";
+  position: absolute;
+  left: 13px;
+  color: #66866c;
+  font-weight: 700;
+}
+
+.breed-detail-price {
+  margin: 25px 0 18px;
+  color: #294e3a;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.breed-detail-colors {
+  margin: 14px 0;
+  color: #405849;
+  font-size: 1rem;
+  line-height: 1.7;
+  font-weight: 600;
+}
+
+.breed-detail-needs {
+  margin: 22px 0 28px;
+  padding: 17px 19px;
+  border-left: 4px solid #8ba58b;
+  border-radius: 0 12px 12px 0;
+  background: #f5f6f1;
+  color: #59665d;
+  font-size: .98rem;
+  line-height: 1.8;
+}
+
+#breed-inquiry {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 15px 28px;
+  border-radius: 999px;
+  font-weight: 700;
+  box-shadow: 0 9px 22px rgba(41, 78, 58, .17);
+  transition: transform .2s ease, box-shadow .2s ease;
+}
+
+#breed-inquiry:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 13px 28px rgba(41, 78, 58, .23);
+}
+
+@media (max-width: 520px) {
+  .breed-traits {
+    grid-template-columns: 1fr;
+  }
+
+  #breed-inquiry {
+    width: 100%;
+  }
 }
