@@ -9,7 +9,11 @@ const toggle=document.querySelector('.menu-toggle');const nav=document.querySele
 if(form){
   const params=new URLSearchParams(location.search);
   const subject=params.get('subject')||params.get('breed');
+  const breed=params.get('breed');
+  const topicField=form.querySelector('[name="topic"]');
   const messageField=form.querySelector('[name="message"]');
+
+  if(breed&&topicField)topicField.value='Frage zu einer Hunderasse';
   if(subject&&messageField)messageField.value='Ich interessiere mich für: '+subject+'\\n\\n';
 
   form.addEventListener('submit',async e=>{

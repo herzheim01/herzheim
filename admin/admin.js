@@ -50,6 +50,7 @@
   async function breedsManager(){
     const api=window.HerzheimAPI?.baseUrl;
     const tokenKey='herzheim_breeds_admin_token';
+
     const request=async(path,options={})=>{
       const headers={...(options.headers||{})};
       if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
@@ -61,102 +62,297 @@
       if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
       return data;
     };
-    if(!api){shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Available Breeds','Datenbankverwaltung der 22 Rasseporträts.');return;}
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Available Breeds','Datenbankverwaltung der Rassen.');
+      return;
+    }
 
     function login(message=''){
-      shell(`<section class="editor-section" style="max-width:520px"><div class="section-heading"><div><span>ADMINISTRATOR</span><h2>Anmelden</h2></div></div><p>Bitte melden Sie sich an, um die Rassendatenbank zu verwalten.</p><form id="breed-login" class="content-list"><label>Benutzername oder E-Mail<input name="identifier" required autocomplete="username" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label><label>Passwort<input name="password" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label><p id="login-error" style="color:#b33">${esc(message)}</p><button class="save-button" type="submit">Anmelden</button></form></section>`,'Available Breeds','Datenbankverwaltung der 22 Rasseporträts.');
+      shell(`<section class="editor-section" style="max-width:520px">
+        <div class="section-heading"><div><span>ADMINISTRATOR</span><h2>Anmelden</h2></div></div>
+        <p>Bitte melden Sie sich an, um die Rassendatenbank zu verwalten.</p>
+        <form id="breed-login" class="content-list">
+          <label>Benutzername oder E-Mail<input name="identifier" required autocomplete="username" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label>
+          <label>Passwort<input name="password" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label>
+          <p id="login-error" style="color:#b33">${esc(message)}</p>
+          <button class="save-button" type="submit">Anmelden</button>
+        </form>
+      </section>`,'Available Breeds','Datenbankverwaltung der Rassen.');
+
       document.querySelector('#breed-login').addEventListener('submit',async event=>{
         event.preventDefault();
         const form=event.currentTarget;
         const button=form.querySelector('button');
-        button.disabled=true;button.textContent='Anmeldung läuft …';
+        button.disabled=true;
+        button.textContent='Anmeldung läuft …';
         try{
-          const data=await request('/auth/login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+          const data=await request('/auth/login',{
+            method:'POST',
+            body:JSON.stringify(Object.fromEntries(new FormData(form)))
+          });
           if(!data.token)throw Error('Der Server hat kein Anmeldetoken zurückgegeben.');
           localStorage.setItem(tokenKey,data.token);
           await load();
         }catch(error){
           document.querySelector('#login-error').textContent=error.message;
-          button.disabled=false;button.textContent='Anmelden';
+          button.disabled=false;
+          button.textContent='Anmelden';
         }
       });
     }
 
-    async function load(){
+    async function load(selectedId=null){
       try{
         const data=await request('/admin/breeds?page=1&limit=100');
-        render(data.breeds||[]);
+        render(data.breeds||[],selectedId);
       }catch(error){
-        if(!localStorage.getItem(tokenKey)){location.replace('index.html?returnTo=breeds.html');return;}
-        shell(`<section class="editor-section"><p style="color:#b33">${esc(error.message)}</p><button class="save-button" id="breed-retry">Erneut versuchen</button></section>`,'Available Breeds','Datenbankverwaltung der 22 Rasseporträts.');
-        document.querySelector('#breed-retry').addEventListener('click',load);
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=breeds.html');
+          return;
+        }
+        shell(`<section class="editor-section">
+          <p style="color:#b33">${esc(error.message)}</p>
+          <button class="save-button" id="breed-retry">Erneut versuchen</button>
+        </section>`,'Available Breeds','Datenbankverwaltung der Rassen.');
+        document.querySelector('#breed-retry').addEventListener('click',()=>load(selectedId));
       }
     }
 
-    function render(breeds){
-      const rows=breeds.map(b=>`<tr><td>${esc(b.name)}</td><td>${esc(b.slug)}</td><td>${esc(b.status)}</td><td><button type="button" class="text-button" data-edit="${Number(b.id)}">Bearbeiten</button><button type="button" class="text-button" data-delete="${Number(b.id)}">Löschen</button></td></tr>`).join('');
-      const field=(label,name,value='',type='text')=>`<label class="content-field">${label}<input name="${name}" type="${type}" value="${esc(value)}" ${name==='name'||name==='slug'?'required':''} style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></label>`;
-      const content=`<section class="editor-intro"><span>♧</span><div><strong>Rassen-Datenbank</strong><p>Änderungen werden direkt in der bestehenden Datenbank gespeichert.</p></div><button class="preview-link" id="breed-logout" type="button">Abmelden</button></section>
-      <section class="editor-section"><div class="section-heading"><div><span>RASSEPORTRÄTS</span><h2>Gespeicherte Rassen</h2></div><p>${breeds.length} Einträge</p></div>
-      <div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:10px">Name</th><th style="padding:10px">Slug</th><th style="padding:10px">Status</th><th style="padding:10px">Aktionen</th></tr></thead><tbody>${rows||'<tr><td colspan="4" class="empty">Noch keine Rassen in der Datenbank.</td></tr>'}</tbody></table></div></section>
-      <form id="breed-form"><section class="editor-section"><div class="section-heading"><div><span>RASSE BEARBEITEN</span><h2 id="breed-form-title">Neue Rasse hinzufügen</h2></div></div>
-      <input type="hidden" name="id"><div class="content-list">
-      ${field('Name','name')}${field('Slug (z. B. golden-retriever)','slug')}<input type="hidden" name="image_url"><input type="hidden" name="media_id"><label class="content-field">Bild vom Computer hochladen<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:9px"></label><div id="breed-image-preview" style="display:none;margin:12px 0 18px"><strong>Bildvorschau</strong><img id="breed-preview-img" alt="Bildvorschau" style="display:block;width:100%;max-width:280px;height:180px;object-fit:cover;border-radius:8px;margin-top:8px"><button type="button" id="breed-remove-image" class="text-button">Bild entfernen</button></div>${field('Fakten – Zeile 1','fact1')}${field('Fakten – Zeile 2','fact2')}
-      <h3>Individuelle Rassen-Landingpage</h3>
-      ${field('Kurze Einleitung unter der Überschrift','tag')}
-      <label class="content-field">Vollständige Rassenbeschreibung<textarea name="description" rows="7" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
-      <h3>Welpen-Angebot und Persönlichkeit</h3>
-      ${field('Welpenpreis (€)','puppy_price','','number').replace('type="number"', 'type="number" min="0" step="0.01"')}
-      ${field('Gewünschte Fellfarben','desired_colors')}
-      ${field('Persönlichkeitsmerkmal 1','trait1')}
-      ${field('Persönlichkeitsmerkmal 2','trait2')}
-      ${field('Persönlichkeitsmerkmal 3','trait3')}
-      ${field('Persönlichkeitsmerkmal 4','trait4')}
-      <h3>Rassemerkmale</h3>
-      <label class="content-field">Temperament<textarea name="temperament" rows="3" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
-      ${field('Größe','size_info')}
-      <label class="content-field">Fellpflege<textarea name="grooming" rows="3" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
-      <label class="content-field">Bewegungsbedarf<textarea name="exercise" rows="3" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
-      ${field('Lebenserwartung','lifespan')}
-      <h3>Weitere Galeriebilder</h3>
-      <label class="content-field">Bilder hochladen (mehrere möglich)<input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp" multiple style="display:block;width:100%;margin-top:9px"></label>
-      <label class="content-field">Galerie-Bildpfade (ein Pfad pro Zeile)<textarea name="gallery_json" rows="5" placeholder="/uploads/bild1.jpg" style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea></label>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px"><label class="content-field">Status<select name="status" style="display:block;width:100%;padding:10px;margin-top:7px"><option value="published">Veröffentlicht</option><option value="draft">Entwurf</option></select></label>${field('Sortierreihenfolge','sort_order','0','number')}</div>
-      </div><p id="breed-message" role="status"></p><div class="save-bar"><span>Speichern aktualisiert die Datenbank.</span><div><button type="button" class="preview-link" id="breed-reset">Leeren</button> <button class="save-button" type="submit">Rasse speichern</button></div></div></section></form>`;
-      shell(content,'Available Breeds','Verwalten Sie die Rasseneinträge der Available Breeds Seite.');
-      const form=document.querySelector('#breed-form');
+    function render(breeds,selectedId=null){
+      const rows=breeds.map(b=>`<tr>
+        <td>${esc(b.name)}</td><td>${esc(b.slug)}</td><td>${esc(b.status)}</td>
+        <td>
+          <button type="button" class="text-button" data-edit="${Number(b.id)}">Bearbeiten</button>
+          <button type="button" class="text-button" data-delete="${Number(b.id)}">Löschen</button>
+        </td>
+      </tr>`).join('');
+
+      const field=(label,name,value='',type='text',extra='')=>
+        `<label class="content-field">${label}
+          <input name="${name}" type="${type}" value="${esc(value)}" ${extra}
+            style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px">
+        </label>`;
+
+      const textarea=(label,name,rows=4,placeholder='')=>
+        `<label class="content-field">${label}
+          <textarea name="${name}" rows="${rows}" placeholder="${esc(placeholder)}"
+            style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea>
+        </label>`;
+
+      const content=`
+        <section class="editor-intro">
+          <span>♧</span>
+          <div><strong>Rassen-Datenbank</strong><p>Katalog und individuelle Rassen-Landingpages werden getrennt verwaltet und gespeichert.</p></div>
+          <button class="preview-link" id="breed-logout" type="button">Abmelden</button>
+        </section>
+
+        <section class="editor-section">
+          <div class="section-heading">
+            <div><span>RASSEPORTRÄTS</span><h2>Gespeicherte Rassen</h2></div>
+            <p>${breeds.length} Einträge</p>
+          </div>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;text-align:left">
+              <thead><tr><th style="padding:10px">Name</th><th style="padding:10px">Slug</th><th style="padding:10px">Status</th><th style="padding:10px">Aktionen</th></tr></thead>
+              <tbody>${rows||'<tr><td colspan="4" class="empty">Noch keine Rassen in der Datenbank.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </section>
+
+        <form id="breed-catalogue-form">
+          <section class="editor-section">
+            <div class="section-heading">
+              <div><span>AVAILABLE BREEDS</span><h2 id="catalogue-form-title">Katalog – neue Rasse</h2></div>
+              <p>Nur Inhalte der Katalogkarte</p>
+            </div>
+            <input type="hidden" name="id">
+            <div class="content-list">
+              ${field('Name','name')}
+              ${field('Slug (z. B. golden-retriever)','slug')}
+              <input type="hidden" name="image_url">
+              <input type="hidden" name="media_id">
+              <label class="content-field">Katalogbild hochladen
+                <input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:9px">
+              </label>
+              <div id="breed-image-preview" style="display:none;margin:12px 0 18px">
+                <strong>Bildvorschau</strong>
+                <img id="breed-preview-img" alt="Bildvorschau" style="display:block;width:100%;max-width:280px;height:180px;object-fit:cover;border-radius:8px;margin-top:8px">
+                <button type="button" id="breed-remove-image" class="text-button">Bild entfernen</button>
+              </div>
+              ${field('Fakten – Zeile 1','fact1')}
+              ${field('Fakten – Zeile 2','fact2')}
+              ${field('Kurzer Katalog-Tag','tag')}
+              ${textarea('Katalogbeschreibung','description',5)}
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <label class="content-field">Status
+                  <select name="status" style="display:block;width:100%;padding:10px;margin-top:7px">
+                    <option value="published">Veröffentlicht</option>
+                    <option value="draft">Entwurf</option>
+                  </select>
+                </label>
+                ${field('Sortierreihenfolge','sort_order','0','number','step="1"')}
+              </div>
+            </div>
+            <p id="catalogue-message" role="status"></p>
+            <div class="save-bar">
+              <span>Speichert ausschließlich die Katalogdaten.</span>
+              <div>
+                <button type="button" class="preview-link" id="catalogue-reset">Neue Rasse</button>
+                <button class="save-button" type="submit">Katalog speichern</button>
+              </div>
+            </div>
+          </section>
+        </form>
+
+        <form id="breed-landing-form">
+          <section class="editor-section">
+            <div class="section-heading">
+              <div><span>INDIVIDUELLE RASSENSEITE</span><h2>Breed Details – Landingpage</h2></div>
+              <p>Unabhängig vom Katalog</p>
+            </div>
+            <p id="landing-selection-note">Bitte wählen Sie zuerst eine Rasse aus der Liste oder speichern Sie eine neue Katalog-Rasse.</p>
+            <fieldset id="landing-fields" disabled style="border:0;padding:0;margin:0">
+              <input type="hidden" name="breed_id">
+              <div class="content-list">
+                ${field('Hauptüberschrift','main_heading')}
+                ${field('Unterüberschrift','sub_heading')}
+                ${textarea('Ausführliche Beschreibung','description',7)}
+                <h3>Vier Eigenschaften</h3>
+                ${field('Eigenschaft 1','characteristic1')}
+                ${field('Eigenschaft 2','characteristic2')}
+                ${field('Eigenschaft 3','characteristic3')}
+                ${field('Eigenschaft 4','characteristic4')}
+                ${field('Welpenpreis (€)','price','','number','min="0" step="0.01"')}
+                ${field('Farbe / Fellfarben','colour')}
+                <h3>Galerie</h3>
+                <label class="content-field">Weitere Galeriebilder hochladen
+                  <input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp" multiple style="display:block;width:100%;margin-top:9px">
+                </label>
+                ${textarea('Galerie-Bildpfade (ein Pfad pro Zeile)','gallery_json',5,'/uploads/bild1.jpg')}
+              </div>
+              <p id="landing-message" role="status"></p>
+              <div class="save-bar">
+                <span>Speichert ausschließlich die individuelle Landingpage.</span>
+                <button class="save-button" type="submit">Landingpage speichern</button>
+              </div>
+            </fieldset>
+          </section>
+        </form>`;
+
+      shell(content,'Available Breeds','Verwalten Sie Katalog und individuelle Rassen-Landingpages getrennt.');
+
+      const catalogueForm=document.querySelector('#breed-catalogue-form');
+      const landingForm=document.querySelector('#breed-landing-form');
+      const landingFields=document.querySelector('#landing-fields');
       const previewBox=document.querySelector('#breed-image-preview');
       const previewImg=document.querySelector('#breed-preview-img');
       let previewObjectUrl='';
+
       const showImagePreview=(url='')=>{
-        if(previewObjectUrl){URL.revokeObjectURL(previewObjectUrl);previewObjectUrl='';}
-        if(!url){previewBox.style.display='none';previewImg.removeAttribute('src');return;}
+        if(previewObjectUrl){
+          URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl='';
+        }
+        if(!url){
+          previewBox.style.display='none';
+          previewImg.removeAttribute('src');
+          return;
+        }
         previewImg.src=/^https?:\/\//i.test(url)?url:new URL(url,new URL(api).origin).href;
         previewBox.style.display='block';
       };
-      form.elements.image_file.addEventListener('change',()=>{
-        const file=form.elements.image_file.files[0];
-        if(file){previewObjectUrl=URL.createObjectURL(file);previewImg.src=previewObjectUrl;previewBox.style.display='block';}
+
+      catalogueForm.elements.image_file.addEventListener('change',()=>{
+        const file=catalogueForm.elements.image_file.files[0];
+        if(!file)return;
+        if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl=URL.createObjectURL(file);
+        previewImg.src=previewObjectUrl;
+        previewBox.style.display='block';
       });
+
       document.querySelector('#breed-remove-image').addEventListener('click',()=>{
-        form.elements.image_url.value='';form.elements.media_id.value='';form.elements.image_file.value='';showImagePreview();
+        catalogueForm.elements.image_url.value='';
+        catalogueForm.elements.media_id.value='';
+        catalogueForm.elements.image_file.value='';
+        showImagePreview();
       });
-      form.addEventListener('submit',async event=>{
-        event.preventDefault();
-        const values=Object.fromEntries(new FormData(form));
-        const id=values.id;
-        const imageFile=values.image_file;
-        const galleryFiles=form.elements.gallery_files.files;
-        delete values.id;
-        delete values.image_file;
-        delete values.gallery_files;
-        values.gallery_json=(values.gallery_json||'').split(/\r?\n/).map(path=>path.trim()).filter(Boolean);
-        if(values.gallery_json.length+galleryFiles.length>30)throw Error('Die Galerie darf höchstens 30 Bilder enthalten.');
-        values.sort_order=Number.parseInt(values.sort_order,10)||0;
-        values.media_id=values.media_id?Number(values.media_id):null;
-        values.image_url=values.image_url||null;
+
+      const clearLanding=()=>{
+        landingForm.reset();
+        landingForm.elements.breed_id.value='';
+        landingFields.disabled=true;
+        document.querySelector('#landing-selection-note').textContent='Bitte wählen Sie zuerst eine Rasse aus der Liste oder speichern Sie eine neue Katalog-Rasse.';
+        document.querySelector('#landing-message').textContent='';
+      };
+
+      const selectBreed=async id=>{
+        const breed=breeds.find(item=>Number(item.id)===Number(id));
+        if(!breed)return;
+
+        catalogueForm.reset();
+        Object.keys(breed).forEach(key=>{
+          if(catalogueForm.elements[key])catalogueForm.elements[key].value=breed[key]??'';
+        });
+        catalogueForm.elements.id.value=breed.id;
+        showImagePreview(breed.image_url||'');
+        document.querySelector('#catalogue-form-title').textContent='Katalog bearbeiten: '+breed.name;
+        document.querySelector('#catalogue-message').textContent='';
+
+        clearLanding();
+        landingForm.elements.breed_id.value=breed.id;
+        landingFields.disabled=false;
+        document.querySelector('#landing-selection-note').textContent='Landingpage für: '+breed.name;
+
         try{
-          if(imageFile && imageFile.size){
+          const result=await request('/admin/breeds/'+encodeURIComponent(breed.id)+'/landing-page');
+          const landing=result.landingPage;
+          if(landing){
+            landingForm.elements.main_heading.value=landing.main_heading??'';
+            landingForm.elements.sub_heading.value=landing.sub_heading??'';
+            landingForm.elements.description.value=landing.description??'';
+            const characteristics=Array.isArray(landing.characteristics)?landing.characteristics:[];
+            for(let i=0;i<4;i++)landingForm.elements['characteristic'+(i+1)].value=characteristics[i]??'';
+            landingForm.elements.price.value=landing.price??'';
+            landingForm.elements.colour.value=landing.colour??'';
+            const gallery=Array.isArray(landing.gallery_json)?landing.gallery_json:[];
+            landingForm.elements.gallery_json.value=gallery.join('\n');
+          }
+        }catch(error){
+          document.querySelector('#landing-message').textContent='Landingpage konnte nicht geladen werden: '+error.message;
+        }
+      };
+
+      catalogueForm.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const button=catalogueForm.querySelector('button[type="submit"]');
+        const status=document.querySelector('#catalogue-message');
+        button.disabled=true;
+        status.textContent='Katalogdaten werden gespeichert …';
+
+        try{
+          const values=Object.fromEntries(new FormData(catalogueForm));
+          const id=values.id;
+          const imageFile=values.image_file;
+          delete values.id;
+          delete values.image_file;
+          delete values.gallery_files;
+          delete values.gallery_json;
+          delete values.price;
+          delete values.colour;
+          delete values.main_heading;
+          delete values.sub_heading;
+          delete values.characteristic1;
+          delete values.characteristic2;
+          delete values.characteristic3;
+          delete values.characteristic4;
+
+          values.sort_order=Number.parseInt(values.sort_order,10)||0;
+          values.media_id=values.media_id?Number(values.media_id):null;
+          values.image_url=values.image_url||null;
+
+          if(imageFile&&imageFile.size){
             const uploadForm=new FormData();
             uploadForm.append('image',imageFile);
             uploadForm.append('alt_text',values.name||'Rassebild');
@@ -164,49 +360,127 @@
             values.image_url=uploaded.media.file_path;
             values.media_id=uploaded.media.id;
           }
+
+          const result=await request('/admin/breeds'+(id?'/'+encodeURIComponent(id):''),{
+            method:id?'PUT':'POST',
+            body:JSON.stringify(values)
+          });
+
+          const savedId=id||result.breed_id;
+          if(!savedId)throw Error('Die Rasse wurde gespeichert, aber der Server hat keine Breed-ID zurückgegeben.');
+          await load(savedId);
+          document.querySelector('#catalogue-message').textContent='Katalogdaten gespeichert. Die Landingpage kann jetzt separat bearbeitet werden.';
+        }catch(error){
+          status.textContent=error.message;
+        }finally{
+          button.disabled=false;
+        }
+      });
+
+      landingForm.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const button=landingForm.querySelector('button[type="submit"]');
+        const status=document.querySelector('#landing-message');
+        const breedId=landingForm.elements.breed_id.value;
+        if(!breedId){
+          status.textContent='Bitte wählen Sie zuerst eine gespeicherte Katalog-Rasse.';
+          return;
+        }
+
+        button.disabled=true;
+        status.textContent='Landingpage wird gespeichert …';
+
+        try{
+          const values=Object.fromEntries(new FormData(landingForm));
+          const galleryFiles=landingForm.elements.gallery_files.files;
+          const galleryPaths=(values.gallery_json||'').split(/\r?\n/).map(path=>path.trim()).filter(Boolean);
+          if(galleryPaths.length+galleryFiles.length>30)throw Error('Die Galerie darf höchstens 30 Bilder enthalten.');
+
+          const characteristics=[
+            values.characteristic1,
+            values.characteristic2,
+            values.characteristic3,
+            values.characteristic4
+          ].map(value=>(value||'').trim());
+
+          if(characteristics.some(value=>!value))throw Error('Bitte füllen Sie alle vier Eigenschaften aus.');
+
           for(const file of galleryFiles){
             if(!file.size)continue;
             const uploadForm=new FormData();
             uploadForm.append('image',file);
-            uploadForm.append('alt_text',(values.name||'Rasse')+' – Galerie');
+            uploadForm.append('alt_text','Rassen-Landingpage – Galerie');
             const uploaded=await request('/admin/media/upload',{method:'POST',body:uploadForm});
-            values.gallery_json.push(uploaded.media.file_path);
+            galleryPaths.push(uploaded.media.file_path);
           }
-          await request('/admin/breeds'+(id?'/'+encodeURIComponent(id):''),{method:id?'PUT':'POST',body:JSON.stringify(values)});
-          await load();
-        }catch(error){document.querySelector('#breed-message').textContent=error.message;}
+
+          const payload={
+            main_heading:values.main_heading,
+            sub_heading:values.sub_heading,
+            description:values.description,
+            characteristics,
+            price:values.price===''?null:Number(values.price),
+            colour:values.colour,
+            gallery_json:galleryPaths
+          };
+
+          await request('/admin/breeds/'+encodeURIComponent(breedId)+'/landing-page',{
+            method:'PUT',
+            body:JSON.stringify(payload)
+          });
+
+          status.textContent='Landingpage erfolgreich gespeichert.';
+          landingForm.elements.gallery_files.value='';
+          landingForm.elements.gallery_json.value=galleryPaths.join('\n');
+        }catch(error){
+          status.textContent=error.message;
+        }finally{
+          button.disabled=false;
+        }
       });
-      const reset=()=>{form.reset();form.elements.id.value='';form.elements.sort_order.value='0';showImagePreview();document.querySelector('#breed-form-title').textContent='Neue Rasse hinzufügen';};
-      document.querySelector('#breed-reset').addEventListener('click',reset);
-      document.querySelectorAll('[data-edit]').forEach(button=>button.addEventListener('click',()=>{
-        const breed=breeds.find(item=>Number(item.id)===Number(button.dataset.edit));
-        if(!breed)return;
-        Object.keys(breed).forEach(key=>{
-          if(key==='gallery_json'&&form.elements.gallery_json){
-            let gallery=breed.gallery_json??breed.gallery??[];
-            if(typeof gallery==='string'){try{gallery=JSON.parse(gallery)}catch{gallery=[]}}
-            form.elements.gallery_json.value=Array.isArray(gallery)?gallery.join('\n'):'';
-          }else if(form.elements[key]){
-            form.elements[key].value=breed[key]??'';
+
+      document.querySelector('#catalogue-reset').addEventListener('click',()=>{
+        catalogueForm.reset();
+        catalogueForm.elements.id.value='';
+        catalogueForm.elements.sort_order.value='0';
+        document.querySelector('#catalogue-form-title').textContent='Katalog – neue Rasse';
+        document.querySelector('#catalogue-message').textContent='';
+        showImagePreview();
+        clearLanding();
+        catalogueForm.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+
+      document.querySelectorAll('[data-edit]').forEach(button=>{
+        button.addEventListener('click',async()=>{
+          await selectBreed(button.dataset.edit);
+          catalogueForm.scrollIntoView({behavior:'smooth',block:'start'});
+        });
+      });
+
+      document.querySelectorAll('[data-delete]').forEach(button=>{
+        button.addEventListener('click',async()=>{
+          const breed=breeds.find(item=>Number(item.id)===Number(button.dataset.delete));
+          if(!breed||!confirm(`Möchten Sie „${breed.name}“ wirklich löschen?`))return;
+          try{
+            await request('/admin/breeds/'+encodeURIComponent(breed.id),{method:'DELETE'});
+            await load();
+          }catch(error){
+            alert(error.message);
           }
         });
-        form.elements.id.value=breed.id;
-        showImagePreview(breed.image_url||'');
-        document.querySelector('#breed-form-title').textContent='Rasse bearbeiten';
-        form.scrollIntoView({behavior:'smooth',block:'start'});
-      }));
-      document.querySelectorAll('[data-delete]').forEach(button=>button.addEventListener('click',async()=>{
-        const breed=breeds.find(item=>Number(item.id)===Number(button.dataset.delete));
-        if(!breed||!confirm(`Möchten Sie „${breed.name}“ wirklich löschen?`))return;
-        try{await request('/admin/breeds/'+encodeURIComponent(breed.id),{method:'DELETE'});await load();}
-        catch(error){alert(error.message);}
-      }));
+      });
+
       document.querySelector('#breed-logout').addEventListener('click',async()=>{
         try{await request('/auth/logout',{method:'POST'});}catch{}
-        localStorage.removeItem(tokenKey);location.replace('index.html');
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
       });
+
+      if(selectedId!==null)selectBreed(selectedId);
     }
-    if(localStorage.getItem(tokenKey))await load();else location.replace('index.html?returnTo=breeds.html');
+
+    if(localStorage.getItem(tokenKey))await load();
+    else location.replace('index.html?returnTo=breeds.html');
   }
 
   async function settings(){

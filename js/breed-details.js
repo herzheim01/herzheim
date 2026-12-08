@@ -20,7 +20,7 @@
   }
 
   function galleryItems(breed) {
-    let gallery = breed.gallery || breed.gallery_json || [];
+    let gallery = breed.gallery_json || breed.gallery || [];
 
     if (typeof gallery === "string") {
       try {
@@ -54,11 +54,14 @@
 
   function displayBreed(breed) {
     const name = breed.name || "Dog Breed";
-    document.title = `Buy ${name} puppies | Herzheim`;
+    const heading = breed.main_heading || name;
+    const subHeading = breed.sub_heading || "";
 
-    byId("breed-title").textContent = `Buy ${name} puppies`;
-    byId("breed-intro").textContent = breed.tag || "";
-    byId("breed-intro").hidden = !breed.tag;
+    document.title = `${heading} | Herzheim`;
+
+    byId("breed-title").textContent = heading;
+    byId("breed-intro").textContent = subHeading;
+    byId("breed-intro").hidden = !subHeading;
     byId("breed-breadcrumb").textContent = name;
 
     byId("breed-tag").hidden = true;
@@ -71,8 +74,21 @@
     const traits = byId("breed-traits");
     traits.replaceChildren();
 
-    [breed.trait1, breed.trait2, breed.trait3, breed.trait4]
+    let characteristics = breed.characteristics || [];
+
+    if (typeof characteristics === "string") {
+      try {
+        characteristics = JSON.parse(characteristics);
+      } catch {
+        characteristics = [];
+      }
+    }
+
+    if (!Array.isArray(characteristics)) characteristics = [];
+
+    characteristics
       .filter((trait) => typeof trait === "string" && trait.trim())
+      .slice(0, 4)
       .forEach((trait) => {
         const item = document.createElement("li");
         item.textContent = trait.trim();
@@ -82,36 +98,29 @@
     traits.hidden = traits.children.length === 0;
 
     const price = byId("breed-price");
-    const hasPrice = breed.puppy_price !== null &&
-      breed.puppy_price !== undefined &&
-      String(breed.puppy_price).trim() !== "" &&
-      Number.isFinite(Number(breed.puppy_price));
+    const hasPrice = breed.price !== null &&
+      breed.price !== undefined &&
+      String(breed.price).trim() !== "" &&
+      Number.isFinite(Number(breed.price));
 
     price.textContent = hasPrice
       ? `Price: ${new Intl.NumberFormat("en-IE", {
           style: "currency",
           currency: "EUR"
-        }).format(Number(breed.puppy_price))}`
+        }).format(Number(breed.price))}`
       : "";
     price.hidden = !hasPrice;
 
     const colors = byId("breed-colors");
-    colors.textContent = breed.desired_colors
-      ? `Desired colors: ${breed.desired_colors}`
-      : "";
-    colors.hidden = !breed.desired_colors;
+    colors.textContent = breed.colour ? `Colour: ${breed.colour}` : "";
+    colors.hidden = !breed.colour;
 
     const needs = byId("breed-needs");
-    const needsText = [];
+    needs.textContent = "";
+    needs.hidden = true;
 
-    if (breed.exercise) needsText.push(`Exercise: ${breed.exercise}`);
-    if (breed.grooming) needsText.push(`Coat care: ${breed.grooming}`);
-
-    needs.textContent = needsText.join(" ");
-    needs.hidden = needsText.length === 0;
-
-    const inquiryUrl = `contact.html?breed=${encodeURIComponent(name)}`;
-    byId("breed-inquiry").href = inquiryUrl;
+    byId("breed-inquiry").href =
+      `contact.html?breed=${encodeURIComponent(name)}`;
 
     const images = galleryItems(breed);
     const mainImage = byId("breed-main-image");
@@ -142,9 +151,11 @@
         button.addEventListener("click", () => {
           mainImage.src = src;
           mainImage.alt = `${name} – photo ${index + 1}`;
+
           thumbnails.querySelectorAll("button").forEach((item) => {
             item.classList.remove("is-active");
           });
+
           button.classList.add("is-active");
         });
 
