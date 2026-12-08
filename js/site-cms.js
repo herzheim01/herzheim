@@ -4,10 +4,10 @@ const read=()=>{try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){
 const data=read(), page=location.pathname.split('/').pop()||'index.html';
 // Apply locally uploaded replacement images to the matching public page.
 Object.entries(data.images||{}).forEach(([key,value])=>{const prefix=page+':img:';if(key.startsWith(prefix)){const index=Number(key.slice(prefix.length)),img=document.querySelectorAll('main img')[index];if(img&&value)img.src=value;}});
-Object.entries(data.content||{}).forEach(([key,value])=>{if(key.startsWith(page+':')){const el=document.querySelector(`[data-cms-key="${CSS.escape(key)}"]`);if(el)el.textContent=value;}});
+Object.entries(data.content||{}).forEach(([key,value])=>{if(page!=='contact.html'&&key.startsWith(page+':')){const el=document.querySelector(`[data-cms-key="${CSS.escape(key)}"]`);if(el)el.textContent=value;}});
 // The page-specific dashboard also manages visible page copy that did not have an
 // original CMS marker. Those fields use a stable, document-order key.
-document.querySelectorAll('main h1,main h2,main h3,main p,main small,main blockquote,main li').forEach((el,index)=>{
+if(page!=='contact.html')document.querySelectorAll('main h1,main h2,main h3,main p,main small,main blockquote,main li').forEach((el,index)=>{
  const value=(data.content||{})[`${page}:node:${index}`];
  if(value!==undefined)el.textContent=value;
 });
@@ -67,7 +67,7 @@ const form=document.querySelector('form');if(form&&page==='contact.html'){form.a
         const key=String(section.section_key||'');
         // A locally published dashboard change takes precedence while working
         // with the static site / unavailable backend.
-        if(Object.prototype.hasOwnProperty.call(data.content||{},key)) return;
+        if(page!=='contact.html' && Object.prototype.hasOwnProperty.call(data.content||{},key)) return;
         if(!key.startsWith(page+':') || section.content===null) return;
         const el=document.querySelector(`[data-cms-key="${CSS.escape(key)}"]`);
         if(el)el.textContent=section.content;
