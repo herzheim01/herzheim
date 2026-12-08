@@ -10,7 +10,7 @@ SEITEN (genau 7 HTML-Seiten):
 - privacy-policy.html – Datenschutz
 
 WICHTIG VOR DEM LIVEGANG:
-1. Die Kontakt-E-Mail ist heimherz09@gmail.com. Prüfen Sie sie vor dem Livegang.
+1. Die Kontakt-E-Mail ist kontakt@herzheim.de. Prüfen Sie sie vor dem Livegang.
 2. Ersetzen Sie 49XXXXXXXXXX in den WhatsApp-Links in allen HTML-Dateien durch Ihre WhatsApp-Nummer (nur Ziffern inkl. Ländervorwahl).
 3. Aktualisieren Sie Betreibername, Anschrift, Impressum und Datenschutz mit Ihren echten Angaben und lassen Sie die Rechtstexte prüfen.
 4. Die Available Breeds-Seite zeigt Rasseporträts und keine bestätigten Welpen-Verkaufsangebote.

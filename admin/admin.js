@@ -517,7 +517,7 @@
       return;
     }
 
-    shell(`<form id="settings-form"><section class="editor-section"><div class="section-heading"><div><span>GRUNDEINSTELLUNGEN</span><h2>Website-Einstellungen</h2></div></div><div class="settings-grid"><label>Website-Name<input name="siteName" value="${esc(localSettings.siteName||'Herzheim')}"></label><label>Kontakt-E-Mail<input name="email" type="email" value="${esc(localSettings.email||'heimherz09@gmail.com')}"></label><label>WhatsApp-Nummer<input name="whatsapp" value="${esc(localSettings.whatsapp||'49XXXXXXXXXX')}"></label><label class="wide">Ankündigungsleiste – nur Startseite<textarea name="announcement" rows="3">${esc(announcement)}</textarea></label></div></section><div class="save-bar"><span id="save-status">Die Ankündigungsleiste erscheint ausschließlich auf der Startseite.</span><button class="save-button" type="submit">Einstellungen speichern</button></div></form>`,'Website-Einstellungen','Bearbeiten Sie die Ankündigungsleiste der Startseite und Ihre lokalen Grundeinstellungen.');
+    shell(`<form id="settings-form"><section class="editor-section"><div class="section-heading"><div><span>GRUNDEINSTELLUNGEN</span><h2>Website-Einstellungen</h2></div></div><div class="settings-grid"><label>Website-Name<input name="siteName" value="${esc(localSettings.siteName||'Herzheim')}"></label><label>Kontakt-E-Mail<input name="email" type="email" value="${esc(localSettings.email||'kontakt@herzheim.de')}"></label><label>WhatsApp-Nummer<input name="whatsapp" value="${esc(localSettings.whatsapp||'49XXXXXXXXXX')}"></label><label class="wide">Ankündigungsleiste – nur Startseite<textarea name="announcement" rows="3">${esc(announcement)}</textarea></label></div></section><div class="save-bar"><span id="save-status">Die Ankündigungsleiste erscheint ausschließlich auf der Startseite.</span><button class="save-button" type="submit">Einstellungen speichern</button></div></form>`,'Website-Einstellungen','Bearbeiten Sie die Ankündigungsleiste der Startseite und Ihre lokalen Grundeinstellungen.');
 
     document.querySelector('#settings-form').addEventListener('submit',async event=>{
       event.preventDefault();
@@ -666,5 +666,150 @@
     await load();
   }
 
-  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
+
+  async function contactManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const pageId=6;
+    const fields=[
+      ['hero_eyebrow','Kleine Überschrift oben','Kontaktieren Sie uns','input'],
+      ['hero_title','Hauptüberschrift','Jede schöne Geschichte beginnt mit einem Gespräch','input'],
+      ['intro_1','Einleitung – Absatz 1','Sie haben bereits Ihre Lieblingsrasse entdeckt oder sind noch auf der Suche nach dem passenden vierbeinigen Begleiter?','textarea'],
+      ['intro_2','Einleitung – Absatz 2','Vielleicht haben Sie Fragen zur aktuellen Verfügbarkeit, zur Gesundheit, zur Reservierung oder zur Abholung Ihres zukünftigen Welpen.','textarea'],
+      ['intro_3','Einleitung – Absatz 3','Ganz gleich, welche Fragen Sie beschäftigen – wir freuen uns darauf, von Ihnen zu hören und Sie auf diesem besonderen Weg persönlich zu begleiten.','textarea'],
+      ['contact_heading','Kleine Überschrift Kontaktdaten','So erreichen Sie uns','input'],
+      ['contact_card_title','Überschrift Kontaktkarte','Wir sind gerne für Sie da','input'],
+      ['email','E-Mail-Adresse','kontakt@herzheim.de','input'],
+      ['phone','Telefonnummer','[Telefonnummer einfügen]','input'],
+      ['location','Standort','Deutschland','input'],
+      ['whatsapp_heading','WhatsApp-Überschrift','Lieber direkt über WhatsApp?','input'],
+      ['whatsapp_text','WhatsApp-Beschreibung','Sie können uns auch bequem über WhatsApp kontaktieren. Wir freuen uns auf Ihre Nachricht und beantworten gerne Ihre Fragen.','textarea'],
+      ['whatsapp_button','WhatsApp-Schaltfläche','Über WhatsApp kontaktieren','input'],
+      ['whatsapp_url','WhatsApp-Link (z. B. https://wa.me/491701234567)','https://wa.me/49XXXXXXXXXX','input'],
+      ['form_eyebrow','Kontaktformular – kleine Überschrift','Schreiben Sie uns','input'],
+      ['form_heading','Kontaktformular – Überschrift','Wir freuen uns auf Ihre Nachricht','input'],
+      ['form_intro','Kontaktformular – Beschreibung','Teilen Sie uns Ihre Wünsche, Fragen und Vorstellungen mit. Wir werden uns so bald wie möglich persönlich bei Ihnen melden.','textarea'],
+      ['closing_heading','Abschluss – Überschrift','Wir freuen uns darauf, Sie kennenzulernen','input'],
+      ['closing_text_1','Abschluss – Absatz 1','Manchmal beginnt eine lebenslange Freundschaft mit einer einfachen Nachricht.','textarea'],
+      ['closing_text_2','Abschluss – Absatz 2','Vielleicht ist Ihre Nachricht der erste Schritt zu vielen wunderschönen gemeinsamen Erinnerungen.','textarea'],
+      ['closing_signature','Abschluss – Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+    ];
+    const key=name=>`contact.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Kontakt','Kontaktseite in der Datenbank verwalten.');
+      return;
+    }
+
+    function login(message=''){
+      shell(`<section class="editor-section" style="max-width:520px">
+        <div class="section-heading"><div><span>ADMINISTRATOR</span><h2>Anmelden</h2></div></div>
+        <p>Bitte melden Sie sich an, um die Kontaktseite zu bearbeiten.</p>
+        <form id="contact-login" class="content-list">
+          <label>Benutzername oder E-Mail<input name="identifier" required autocomplete="username" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label>
+          <label>Passwort<input name="password" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label>
+          <p id="contact-login-error" role="alert" style="color:#b33">${esc(message)}</p>
+          <button class="save-button" type="submit">Anmelden</button>
+        </form>
+      </section>`,'Kontakt','Kontaktseite in der Datenbank verwalten.');
+      document.querySelector('#contact-login').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget,button=form.querySelector('button');
+        button.disabled=true;button.textContent='Anmeldung läuft …';
+        try{
+          const result=await request('/auth/login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
+          if(!result.token)throw Error('Kein Anmeldetoken erhalten.');
+          localStorage.setItem(tokenKey,result.token);
+          await load();
+        }catch(error){
+          document.querySelector('#contact-login-error').textContent=error.message;
+          button.disabled=false;button.textContent='Anmelden';
+        }
+      });
+    }
+
+    async function load(){
+      try{
+        const result=await request(`/admin/pages/${pageId}`);
+        const sections=result.sections||result.page?.sections||[];
+        render(sections);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){location.replace('index.html?returnTo=contact.html');return;}
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="contact-retry">Erneut versuchen</button></section>`,'Kontakt','Kontaktseite in der Datenbank verwalten.');
+        document.querySelector('#contact-retry').addEventListener('click',load);
+      }
+    }
+
+    function render(sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const cards=fields.map(([name,label,defaultValue,type])=>{
+        const section=byKey.get(key(name));
+        const value=section?.content??defaultValue;
+        const control=type==='textarea'
+          ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+          : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+        return `<label class="content-field">${label}${control}</label>`;
+      }).join('');
+      const content=`<section class="editor-intro"><span>✉</span><div><strong>Kontaktseite – Datenbankverwaltung</strong><p>Änderungen werden zentral gespeichert und anschließend auf der öffentlichen Kontaktseite angezeigt.</p></div><button class="preview-link" id="contact-logout" type="button">Abmelden</button></section>
+        <form id="contact-sections">
+          <section class="editor-section"><div class="section-heading"><div><span>KONTAKTINHALTE</span><h2>Texte und Kontaktdaten</h2></div><p>${fields.length} Felder</p></div>
+          <div class="content-list">${cards}</div>
+          <p id="contact-save-message" role="status"></p>
+          <div class="save-bar"><span>In der zentralen Datenbank speichern</span><button class="save-button" type="submit">Änderungen speichern</button></div></section>
+        </form>`;
+      shell(content,'Kontakt','Kontakttexte, Kontaktdaten und WhatsApp-Verknüpfung bearbeiten.');
+      document.querySelector('#contact-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+      document.querySelector('#contact-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget,button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#contact-save-message');
+        button.disabled=true;button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={
+              section_title:label,
+              content:String(values[name]??'').trim(),
+              sort_order:200+i
+            };
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${pageId}/sections`,{
+                method:'POST',
+                body:JSON.stringify({...payload,section_key:key(name)})
+              });
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle Kontaktangaben wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;button.textContent='Änderungen speichern';
+        }
+      });
+    }
+
+    await load();
+  }
+
+  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='contact.html') contactManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
 })();

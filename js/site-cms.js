@@ -81,12 +81,52 @@ const form=document.querySelector('form');if(form&&page==='contact.html'){form.a
       });
     }
 
+    // Apply Contact page link destinations from database fields.
+    if(page==='contact.html'){
+      const contact={};
+      (value(5).sections||[]).forEach(section=>{
+        const prefix='contact.html:managed:';
+        if(String(section.section_key||'').startsWith(prefix)){
+          contact[String(section.section_key).slice(prefix.length)]=section.content;
+        }
+      });
+
+      const email=String(contact.email||'').trim();
+      if(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+        document.querySelectorAll('#contact-email-link,#contact-email-footer').forEach(link=>{
+          link.href='mailto:'+email;
+          link.textContent=email;
+        });
+      }
+
+      const phone=String(contact.phone||'').trim();
+      const phoneValue=document.querySelector('#contact-phone-value');
+      if(phoneValue && phone)phoneValue.textContent=phone;
+
+      const whatsapp=String(contact.whatsapp_url||'').trim();
+      if(whatsapp){
+        let whatsappHref='';
+        if(/^https:\/\/(wa\.me|api\.whatsapp\.com)\//i.test(whatsapp)){
+          whatsappHref=whatsapp;
+        }else{
+          const digits=whatsapp.replace(/\D/g,'');
+          if(digits.length>=8)whatsappHref='https://wa.me/'+digits;
+        }
+        if(whatsappHref){
+          document.querySelectorAll('#contact-whatsapp-link,#contact-whatsapp-float').forEach(link=>{
+            link.href=whatsappHref;
+          });
+        }
+      }
+    }
+
     const settings=value(0).settings||{};
     if(settings.site_name){
       document.querySelectorAll('.brand-copy strong').forEach(el=>el.textContent=settings.site_name);
     }
     if(settings.site_email){
       document.querySelectorAll('a[href^="mailto:"]').forEach(el=>{
+        if(page==='contact.html' && (el.id==='contact-email-link' || el.id==='contact-email-footer'))return;
         el.href='mailto:'+settings.site_email;
         el.textContent=settings.site_email;
       });

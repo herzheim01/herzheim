@@ -33,7 +33,6 @@
     if (!Array.isArray(gallery)) gallery = [];
 
     const images = [
-      breed.image_url,
       ...gallery.map((item) => {
         if (typeof item === "string") return item;
         if (item && typeof item === "object") {

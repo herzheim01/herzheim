@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Lesen Sie Beiträge und hilfreiche Informationen aus dem Herzheim Blog."><meta name="theme-color" content="#254b3a">
+<title>Blogartikel | Herzheim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css"><script src="js/api.js" defer></script><script src="js/site.js" defer></script>
+<meta property="og:title" content="Blogartikel | Herzheim">
+<meta property="og:description" content="Lesen Sie Beiträge und hilfreiche Informationen aus dem Herzheim Blog.">
+<meta property="og:type" content="article">
+<script src="js/blog.js" defer></script>
+</head><body>
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<div class="announcement"><div class="container announcement-inner"><span><i>✦</i> Ein Hund ist Familienmitglied – wir nehmen uns Zeit für die richtige Entscheidung.</span><a href="contact.html">Persönlich beraten lassen <b>→</b></a></div></div>
+<header class="site-header"><div class="container nav-wrap">
+<a class="brand" href="index.html" aria-label="Herzheim Startseite"><span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 27c-6.5 0-12 4.1-12 9.2 0 4 3.6 6.3 7.2 5.2 3.1-1 6.5-1 9.6 0 3.6 1.1 7.2-1.2 7.2-5.2C36 31.1 30.5 27 24 27Z"/><ellipse cx="11" cy="19" rx="4.6" ry="6" transform="rotate(-24 11 19)"/><ellipse cx="22" cy="12" rx="4.6" ry="6"/><ellipse cx="34" cy="15" rx="4.6" ry="6" transform="rotate(22 34 15)"/></svg></span><span class="brand-copy"><strong>Herzheim</strong><small>Mit Herz. Mit Verantwortung.</small></span></a>
+<button class="menu-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+<nav class="nav-links" id="primary-nav" aria-label="Hauptnavigation"><a href="index.html" class="">Startseite</a><a href="about-us.html" class="">Über uns</a><a href="available-breeds.html" class="">Available Breeds</a><a href="testimonials.html" class="">Erfahrungen</a><a href="blog.html" class="active">Blog</a><a href="services.html" class="">Unser Ablauf</a><a href="contact.html" class="">Kontakt</a></nav>
+<a class="nav-cta" href="contact.html">Welpen anfragen <span>→</span></a>
+</div></header>
+
+<main id="inhalt">
+<section class="page-hero"><div class="container">
+<p class="eyebrow">Wissen & Einblicke</p>
+<h1>Aus unserem <em>Blog.</em></h1>
+<div class="breadcrumbs"><a href="index.html">Startseite</a><span>›</span><a href="blog.html">Blog</a><span>›</span><span>Beitrag</span></div>
+</div></section>
+<section class="section"><div class="container">
+<div data-blog-root="article"><p class="blog-loading">Artikel wird geladen …</p></div>
+</div></section>
+</main>
+
+<footer class="site-footer"><div class="container footer-main">
+<div class="footer-brand"><a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 27c-6.5 0-12 4.1-12 9.2 0 4 3.6 6.3 7.2 5.2 3.1-1 6.5-1 9.6 0 3.6 1.1 7.2-1.2 7.2-5.2C36 31.1 30.5 27 24 27Z"/><ellipse cx="11" cy="19" rx="4.6" ry="6" transform="rotate(-24 11 19)"/><ellipse cx="22" cy="12" rx="4.6" ry="6"/><ellipse cx="34" cy="15" rx="4.6" ry="6" transform="rotate(22 34 15)"/></svg></span><span class="brand-copy"><strong>Herzheim</strong><small>Mit Herz. Mit Verantwortung.</small></span></a><p data-cms-key="testimonials.html:p:7">Ein guter Start ins gemeinsame Leben beginnt mit Zeit, ehrlicher Information und dem Wohl des Hundes an erster Stelle.</p><a class="footer-contact-link" href="contact.html">Wir freuen uns auf Ihre Nachricht <b>→</b></a></div>
+<div><h3 data-cms-key="testimonials.html:h3:0">Entdecken</h3><a href="index.html">Startseite</a><a href="about-us.html">Über uns</a><a href="available-breeds.html">Available Breeds</a><a href="testimonials.html">Erfahrungen</a><a href="blog.html">Blog</a></div>
+<div><h3 data-cms-key="testimonials.html:h3:1">Service & Kontakt</h3><a href="services.html">Unser Ablauf</a><a href="contact.html">Kontakt & Anfrage</a><a href="privacy-policy.html">Datenschutz</a><a href="mailto:heimherz09@gmail.com">heimherz09@gmail.com</a></div>
+<div class="footer-note"><h3 data-cms-key="testimonials.html:h3:2">Unser Versprechen</h3><p data-cms-key="testimonials.html:p:8">Keine übereilten Entscheidungen. Keine anonymen Versprechen. Wir möchten, dass Mensch und Hund langfristig zusammenpassen.</p><span class="footer-paw">✦</span></div>
+</div><div class="container footer-bottom"><span>© <span data-year></span> Herzheim</span><span>Mit Herz. Mit Verantwortung. <a href="privacy-policy.html">Datenschutz</a></span></div></footer>
+<div class="translate-panel" aria-hidden="true"><div class="translate-heading"><span>Sprache</span><small>Language</small></div><div class="language-options" role="group" aria-label="Sprache auswählen"><button type="button" data-language="de" class="is-active"><span>DE</span><strong>Deutsch</strong><small>Deutschland · Österreich · Schweiz</small></button><button type="button" data-language="en"><span>EN</span><strong>English</strong><small>Deutschsprachige Website übersetzen</small></button><button type="button" data-language="fr"><span>FR</span><strong>Français</strong><small>Traduire le site web</small></button></div><div id="google_translate_element" hidden></div></div>
+<button class="float-btn translate" type="button" aria-label="Sprache auswählen" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h10M9 3v2m2 0c-.5 4-3 7-6 9m1-6c1 2 3 4 5 5m2 8 4.2-11 4.2 11m-7-3h5.6"/></svg></button>
+<a class="float-btn whatsapp" href="https://wa.me/49XXXXXXXXXX" target="_blank" rel="noopener" aria-label="WhatsApp kontaktieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.5 2.3 2.2 4 4.5 4.5l1.2-1.2 2 1c-.3 1.6-1.4 2.3-2.8 2.1-3.7-.6-6.5-3.4-7.1-7.1-.2-1.4.5-2.5 2.1-2.8l1 2Z"/></svg></a>
+<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'de',includedLanguages:'de,en,fr',layout:google.translate.TranslateElement.InlineLayout.HORIZONTAL,autoDisplay:false},'google_translate_element')}</script><script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<script src="js/site-cms.js" defer></script>
+</body></html>

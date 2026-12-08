@@ -11,7 +11,7 @@ This is a static website and can be tested on GitHub Pages without buying a doma
 5. Configure DNS for `herzhiem.de` at the domain provider, then wait for the certificate check to complete.
 6. After GitHub Pages finishes publishing, open <https://herzhiem.de/>.
 
-On GitHub Free, the repository must be public to use GitHub Pages. The contact email is `heimherz09@gmail.com`; the `CNAME` file configures the website's custom domain.
+On GitHub Free, the repository must be public to use GitHub Pages. The contact email is `kontakt@herzheim.de`; the `CNAME` file configures the website's custom domain.
 # herzheim
 # herzheim-backend
 # herzheim

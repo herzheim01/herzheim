@@ -8,13 +8,17 @@ const toggle=document.querySelector('.menu-toggle');const nav=document.querySele
 }const search=document.querySelector('#breed-search');if(search){const cards=[...document.querySelectorAll('.breed-detail')];const empty=document.querySelector('#no-results');search.addEventListener('input',()=>{const q=search.value.trim().toLocaleLowerCase('de');let count=0;cards.forEach(card=>{const match=(card.dataset.breed+' '+card.innerText).toLocaleLowerCase('de').includes(q);card.hidden=!match;if(match)count++});if(empty)empty.hidden=count>0})}const form=document.querySelector('#contact-form');
 if(form){
   const params=new URLSearchParams(location.search);
-  const subject=params.get('subject')||params.get('breed');
-  const breed=params.get('breed');
+  const subjectParam=params.get('subject')||params.get('breed')||'';
+  const breedParam=params.get('breed')||'';
   const topicField=form.querySelector('[name="topic"]');
   const messageField=form.querySelector('[name="message"]');
+  const breedField=form.querySelector('[name="breed"]');
+  const subjectField=form.querySelector('[name="subject"]');
 
-  if(breed&&topicField)topicField.value='Frage zu einer Hunderasse';
-  if(subject&&messageField)messageField.value='Ich interessiere mich für: '+subject+'\\n\\n';
+  if(breedParam&&breedField)breedField.value=breedParam;
+  if(breedParam&&topicField)topicField.value='Frage zu einer Hunderasse';
+  if(subjectParam&&messageField)messageField.value='Ich interessiere mich für: '+subjectParam+'\n\n';
+  if(subjectParam&&subjectField)subjectField.value='Anfrage zu '+subjectParam;
 
   form.addEventListener('submit',async e=>{
     e.preventDefault();
@@ -22,11 +26,24 @@ if(form){
     const data=new FormData(form);
     const topic=data.get('topic')||'Allgemeine Anfrage';
     const messageType=topic.includes('Hunderasse')?'breed_enquiry':topic.includes('Welpen')?'puppy_enquiry':'contact';
+    const phone=String(data.get('phone')||'').trim();
+    const location=String(data.get('location')||'').trim();
+    const breed=String(data.get('breed')||'').trim();
+    const subject=String(data.get('subject')||'').trim();
+    const originalMessage=String(data.get('message')||'').trim();
+    const message=[
+      phone?'Telefonnummer / WhatsApp: '+phone:'',
+      location?'Wohnort / Postleitzahl: '+location:'',
+      breed?'Gewünschte Hunderasse: '+breed:'',
+      subject?'Betreff: '+subject:'',
+      'Nachricht:\n'+originalMessage
+    ].filter(Boolean).join('\n\n');
+
     const hint=form.querySelector('.form-hint');
     const button=form.querySelector('button[type="submit"]');
 
     if(!form.elements.consent_given.checked){
-      if(hint)hint.textContent='Bitte stimmen Sie zuerst den Datenschutzhinweisen zu.';
+      if(hint)hint.textContent='Bitte bestätigen Sie zuerst die Datenschutzerklärung.';
       return;
     }
 
@@ -42,9 +59,9 @@ if(form){
         body:JSON.stringify({
           sender_name:data.get('name'),
           sender_email:data.get('email'),
-          subject:'Website-Anfrage: '+topic,
+          subject:'Website-Anfrage: '+subject,
           topic:topic,
-          message:data.get('message'),
+          message:message,
           message_type:messageType,
           consent_given:true,
           website_url:form.elements.website_url?.value||''
@@ -55,7 +72,7 @@ if(form){
       if(!response.ok||!result.success)throw new Error(result.message||'Die Nachricht konnte nicht gesendet werden.');
 
       form.reset();
-      if(hint)hint.textContent='Vielen Dank! Ihre Nachricht wurde erfolgreich übermittelt. Wir melden uns schnellstmöglich bei Ihnen.';
+      if(hint)hint.textContent='Vielen Dank! Ihre Nachricht wurde erfolgreich übermittelt. Wir melden uns so bald wie möglich persönlich bei Ihnen.';
     }catch(error){
       if(hint)hint.textContent=error.message||'Ein Fehler ist aufgetreten. Bitte versuchen Sie es erneut.';
     }finally{

@@ -598,3 +598,81 @@ body{color:var(--hz-ink);background:#fff;font-size:15px;line-height:1.78;-webkit
 .blog-back{margin-top:35px}
 @media(max-width:800px){.blog-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.blog-grid{grid-template-columns:1fr}.blog-card-body{padding:19px}.blog-article-image{border-radius:12px}}
+
+/* Contact page refresh */
+.contact-whatsapp{
+  margin-top:25px;
+  padding:21px;
+  border:1px solid #dfe8dc;
+  border-radius:14px;
+  background:#f5f7f1;
+}
+.contact-whatsapp h3{
+  margin:0 0 9px;
+  color:var(--hz-forest-deep);
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:20px;
+}
+.contact-whatsapp p{
+  margin:0 0 16px;
+  color:#718076;
+  font-size:12px;
+  line-height:1.8;
+}
+.contact-whatsapp a{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:12px 16px;
+  border-radius:999px;
+  background:var(--hz-forest);
+  color:#fff;
+  font-size:11px;
+  font-weight:800;
+  text-decoration:none;
+  transition:background .2s ease,transform .2s ease;
+}
+.contact-whatsapp a:hover{
+  background:var(--hz-forest-deep);
+  transform:translateY(-2px);
+}
+.contact-closing{
+  padding:65px 0;
+  background:linear-gradient(115deg,#f8f7f1,#eef2eb);
+  text-align:center;
+}
+.contact-closing .container{
+  max-width:800px;
+}
+.contact-closing h2{
+  margin:8px 0 17px;
+  color:var(--hz-forest-deep);
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:clamp(29px,4vw,42px);
+  line-height:1.2;
+}
+.contact-closing p{
+  margin:8px auto;
+  color:#718076;
+  font-size:13px;
+  line-height:1.9;
+}
+.contact-closing strong{
+  display:block;
+  margin-top:22px;
+  color:var(--hz-forest);
+  font-family:'Playfair Display',Georgia,serif;
+  font-size:17px;
+}
+.contact-honeypot{
+  position:absolute!important;
+  left:-10000px!important;
+  width:1px!important;
+  height:1px!important;
+  overflow:hidden!important;
+}
+@media(max-width:560px){
+  .contact-whatsapp{padding:18px}
+  .contact-closing{padding:48px 0}
+  .contact-closing h2{font-size:29px}
+}
