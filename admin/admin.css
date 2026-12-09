@@ -218,3 +218,118 @@ body{background:#f6f7f2;color:#26382d;font-size:13px;-webkit-font-smoothing:anti
     padding: 10px 8px;
   }
 }
+
+/* Testimonials manager */
+#testimonial-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 9px;
+  max-width: 760px;
+}
+
+#testimonial-form > label {
+  margin-top: 9px;
+  color: #526557;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+#testimonial-form > input,
+#testimonial-form > textarea,
+#testimonial-form > select,
+#testimonial-filter {
+  width: 100%;
+  min-width: 0;
+  padding: 12px;
+  border: 1px solid #dfe7dc;
+  border-radius: 8px;
+  background: #fff;
+  color: #344b39;
+  font: inherit;
+  font-size: 13px;
+  box-sizing: border-box;
+}
+
+#testimonial-form > textarea {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+#testimonial-form > input:focus,
+#testimonial-form > textarea:focus,
+#testimonial-form > select:focus,
+#testimonial-filter:focus {
+  outline: 3px solid rgba(83, 119, 85, .12);
+  border-color: #8ca78b;
+}
+
+#testimonial-form .save-bar {
+  position: static;
+  width: 100%;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+
+#testimonial-filter {
+  max-width: 280px;
+}
+
+#testimonial-editor {
+  scroll-margin-top: 85px;
+}
+
+.content-field .status {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.content-field .status.pending {
+  background: #fff3d9;
+  color: #946c19;
+}
+
+.content-field .status.approved {
+  background: #e6f3e9;
+  color: #356b43;
+}
+
+.content-field .status.rejected {
+  background: #fbe9e7;
+  color: #a3453d;
+}
+
+.content-field > p {
+  color: #344b39;
+  font-size: 13px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+.content-field > small {
+  color: #87958a;
+  font-size: 10px;
+}
+
+.content-field .text-button {
+  margin: 8px 10px 0 0;
+  padding: 7px 10px;
+  border: 1px solid #e0e8dc;
+  border-radius: 999px;
+  background: #fff;
+  color: #48684b;
+}
+
+.content-field .text-button:hover {
+  background: #edf4eb;
+}
+
+@media (max-width: 580px) {
+  #testimonial-filter {
+    max-width: 100%;
+  }
+}
