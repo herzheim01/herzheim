@@ -486,6 +486,203 @@
     else location.replace('index.html?returnTo=breeds.html');
   }
 
+
+  async function testimonialsManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const token=localStorage.getItem(tokenKey);
+
+    if(!api){
+      shell('<p class="empty">API-Konfiguration wurde nicht geladen.</p>','Erfahrungen','Kundenstimmen verwalten.');
+      return;
+    }
+    if(!token){
+      location.replace('index.html?returnTo=experiences.html');
+      return;
+    }
+
+    let testimonials=[];
+    let selectedId=null;
+    let activeFilter='all';
+
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{}),'Authorization':`Bearer ${token}`};
+      if(options.body && !(options.body instanceof FormData)) headers['Content-Type']='application/json';
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(!response.ok){
+        if(response.status===401){
+          localStorage.removeItem(tokenKey);
+          location.replace('index.html?returnTo=experiences.html');
+        }
+        throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      }
+      return data;
+    };
+
+    const statusLabel=status=>({pending:'Ausstehend',approved:'Freigegeben',rejected:'Abgelehnt'}[status]||status);
+    const statusClass=status=>({pending:'pending',approved:'approved',rejected:'rejected'}[status]||'');
+
+    function render(){
+      const rows=testimonials.map(item=>`
+        <article class="content-field" style="margin-bottom:14px">
+          <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
+            <strong>${esc(item.author)}</strong>
+            <span class="status ${statusClass(item.status)}">${esc(statusLabel(item.status))}</span>
+          </div>
+          <p style="margin:10px 0">${esc(item.quote)}</p>
+          <small>${item.review_date?esc(String(item.review_date).slice(0,10)):'Kein Datum'} · Sortierung: ${esc(item.sort_order)}</small>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+            <button type="button" class="text-button" data-edit="${esc(item.id)}">Bearbeiten</button>
+            ${item.status!=='approved'?`<button type="button" class="text-button" data-status="approved" data-id="${esc(item.id)}">Freigeben</button>`:''}
+            ${item.status!=='rejected'?`<button type="button" class="text-button" data-status="rejected" data-id="${esc(item.id)}">Ablehnen</button>`:''}
+            <button type="button" class="text-button" data-delete="${esc(item.id)}">Löschen</button>
+          </div>
+        </article>`).join('');
+
+      const content=`
+        <section class="editor-intro">
+          <span>☆</span><div><strong>Testimonials aus der Datenbank</strong>
+          <p>Nur freigegebene Kundenstimmen erscheinen auf der öffentlichen Website.</p></div>
+        </section>
+        <section class="editor-section">
+          <div class="section-heading"><div><span>ÜBERSICHT</span><h2>Kundenstimmen</h2></div><p>${testimonials.length} Einträge</p></div>
+          <label for="testimonial-filter">Status filtern</label>
+          <select id="testimonial-filter">
+            <option value="all" ${activeFilter==='all'?'selected':''}>Alle Status</option>
+            <option value="pending" ${activeFilter==='pending'?'selected':''}>Ausstehend</option>
+            <option value="approved" ${activeFilter==='approved'?'selected':''}>Freigegeben</option>
+            <option value="rejected" ${activeFilter==='rejected'?'selected':''}>Abgelehnt</option>
+          </select>
+          <div style="margin-top:18px">${rows||'<p class="empty">Keine Kundenstimmen mit diesem Status vorhanden.</p>'}</div>
+        </section>
+        <section class="editor-section" id="testimonial-editor">
+          <div class="section-heading"><div><span>BEARBEITEN</span><h2 id="testimonial-form-title">${selectedId===null?'Neue Kundenstimme':'Kundenstimme bearbeiten'}</h2></div></div>
+          <form id="testimonial-form">
+            <label for="testimonial-author">Name</label>
+            <input id="testimonial-author" maxlength="150" required>
+            <label for="testimonial-date">Bewertungsdatum</label>
+            <input id="testimonial-date" type="date">
+            <label for="testimonial-quote">Text</label>
+            <textarea id="testimonial-quote" rows="5" required></textarea>
+            <label for="testimonial-status">Status</label>
+            <select id="testimonial-status">
+              <option value="pending">Ausstehend</option>
+              <option value="approved">Freigegeben</option>
+              <option value="rejected">Abgelehnt</option>
+            </select>
+            <label for="testimonial-order">Sortierreihenfolge</label>
+            <input id="testimonial-order" type="number" value="0" step="1">
+            <div class="save-bar">
+              <span id="testimonial-message">Neue Einträge bleiben standardmäßig ausstehend.</span>
+              <button class="save-button" type="submit">Speichern</button>
+              <button class="text-button" type="button" id="testimonial-reset">Neuer Eintrag</button>
+            </div>
+          </form>
+        </section>
+        <div style="text-align:right;margin-top:20px"><button type="button" class="text-button" id="testimonial-logout">Abmelden</button></div>`;
+
+      shell(content,'Kundenstimmen','Kundenbewertungen prüfen, bearbeiten und verwalten.');
+
+      document.querySelector('#testimonial-filter').addEventListener('change',async event=>{
+        activeFilter=event.target.value;
+        await load();
+      });
+
+      document.querySelector('#testimonial-form').addEventListener('submit',saveTestimonial);
+      document.querySelector('#testimonial-reset').addEventListener('click',resetForm);
+
+      document.querySelectorAll('[data-edit]').forEach(button=>{
+        button.addEventListener('click',()=>{
+          const item=testimonials.find(entry=>Number(entry.id)===Number(button.dataset.edit));
+          if(!item)return;
+          selectedId=item.id;
+          document.querySelector('#testimonial-author').value=item.author||'';
+          document.querySelector('#testimonial-date').value=item.review_date?String(item.review_date).slice(0,10):'';
+          document.querySelector('#testimonial-quote').value=item.quote||'';
+          document.querySelector('#testimonial-status').value=item.status||'pending';
+          document.querySelector('#testimonial-order').value=item.sort_order??0;
+          document.querySelector('#testimonial-form-title').textContent='Kundenstimme bearbeiten';
+          document.querySelector('#testimonial-editor').scrollIntoView({behavior:'smooth'});
+        });
+      });
+
+      document.querySelectorAll('[data-status]').forEach(button=>{
+        button.addEventListener('click',async()=>{
+          try{
+            await request('/admin/testimonials/'+encodeURIComponent(button.dataset.id),{
+              method:'PUT',body:JSON.stringify({status:button.dataset.status})
+            });
+            await load();
+          }catch(error){alert(error.message);}
+        });
+      });
+
+      document.querySelectorAll('[data-delete]').forEach(button=>{
+        button.addEventListener('click',async()=>{
+          const item=testimonials.find(entry=>Number(entry.id)===Number(button.dataset.delete));
+          if(!item||!confirm(`Kundenstimme von „${item.author}“ wirklich löschen?`))return;
+          try{
+            await request('/admin/testimonials/'+encodeURIComponent(item.id),{method:'DELETE'});
+            if(Number(selectedId)===Number(item.id))selectedId=null;
+            await load();
+          }catch(error){alert(error.message);}
+        });
+      });
+
+      document.querySelector('#testimonial-logout').addEventListener('click',async()=>{
+        try{await request('/auth/logout',{method:'POST'});}catch{}
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+    }
+
+    function resetForm(){
+      selectedId=null;
+      const form=document.querySelector('#testimonial-form');
+      if(!form)return;
+      form.reset();
+      document.querySelector('#testimonial-order').value='0';
+      document.querySelector('#testimonial-status').value='pending';
+      document.querySelector('#testimonial-form-title').textContent='Neue Kundenstimme';
+      document.querySelector('#testimonial-message').textContent='Neue Einträge bleiben standardmäßig ausstehend.';
+    }
+
+    async function saveTestimonial(event){
+      event.preventDefault();
+      const payload={
+        author:document.querySelector('#testimonial-author').value.trim(),
+        review_date:document.querySelector('#testimonial-date').value||null,
+        quote:document.querySelector('#testimonial-quote').value.trim(),
+        status:document.querySelector('#testimonial-status').value,
+        sort_order:Number(document.querySelector('#testimonial-order').value||0)
+      };
+      try{
+        const path=selectedId===null?'/admin/testimonials':'/admin/testimonials/'+encodeURIComponent(selectedId);
+        await request(path,{method:selectedId===null?'POST':'PUT',body:JSON.stringify(payload)});
+        selectedId=null;
+        await load();
+        resetForm();
+        document.querySelector('#testimonial-message').textContent='Kundenstimme erfolgreich gespeichert.';
+      }catch(error){
+        document.querySelector('#testimonial-message').textContent=error.message;
+      }
+    }
+
+    async function load(){
+      try{
+        const query=activeFilter==='all'?'':'&status='+encodeURIComponent(activeFilter);
+        const data=await request('/admin/testimonials?page=1&limit=100'+query);
+        testimonials=data.testimonials||[];
+        render();
+      }catch(error){
+        shell(`<p class="empty">${esc(error.message)}</p>`,'Kundenstimmen','Fehler beim Laden der Kundenstimmen.');
+      }
+    }
+
+    await load();
+  }
+
   async function settings(){
     const api=window.HerzheimAPI?.baseUrl;
     const tokenKey='herzheim_breeds_admin_token';
@@ -814,5 +1011,5 @@
     await load();
   }
 
-  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='contact.html') contactManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
+  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
 })();
