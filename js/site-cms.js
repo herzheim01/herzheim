@@ -204,7 +204,7 @@ const form=document.querySelector('form');if(form&&page==='contact.html'){form.a
 
     const testimonials=value(4).testimonials||[];
     const reviewWrap=document.querySelector('.testimonial-grid');
-    if(page==='testimonials.html'&&reviewWrap&&results[4].status==='fulfilled'){
+    if(page==='testimonials.html'&&reviewWrap&&!reviewWrap.dataset.sampleReviews&&results[4].status==='fulfilled'){
       reviewWrap.innerHTML=testimonials.length?testimonials.map(t=>`
         <article class="testimonial-card">
           <div class="stars">★★★★★</div>
