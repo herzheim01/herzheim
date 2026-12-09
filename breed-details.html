@@ -46,6 +46,7 @@
 <div class="breed-main-image-wrap">
 <img id="breed-main-image" src="" alt="">
 </div>
+<p class="breed-photo-note">Beispielfotos zur Veranschaulichung der Rasse. Sie zeigen nicht zwingend aktuell verfügbare Welpen.</p>
 <div id="breed-gallery-thumbnails" class="breed-gallery-thumbnails" aria-label="Weitere Fotos"></div>
 </div>
 <div class="breed-overview">
@@ -62,6 +63,85 @@
 <a id="breed-inquiry" class="btn btn-primary" href="contact.html">Request availability</a>
 </div>
 </div>
+<section class="breed-enquiry-section" id="breed-enquiry">
+  <div class="breed-enquiry-intro">
+    <p class="eyebrow">Ihre Wünsche stehen im Mittelpunkt</p>
+    <h2>Finden Sie Ihren perfekten Welpen</h2>
+    <p>Jeder Mensch hat eigene Vorstellungen – ob Rüde oder Hündin, eine bestimmte Fellfarbe oder ein Hund, der zum eigenen Alltag passt. Teilen Sie uns Ihre Wünsche mit. Wir informieren Sie persönlich über die aktuelle Verfügbarkeit, einzelne Welpen, vorhandene Gesundheitsunterlagen und mögliche Besichtigungstermine.</p>
+    <a class="btn btn-primary" href="#breed-enquiry-form">Jetzt unverbindlich anfragen</a>
+    <p class="breed-enquiry-slogan">Herzheim – Wo Herzen ein Zuhause finden.</p>
+  </div>
+  <form id="breed-enquiry-form" class="breed-enquiry-form">
+    <h2>Ihre unverbindliche Anfrage</h2>
+    <input type="hidden" id="enquiry-breed-id" name="breed_id">
+    <div class="breed-form-field">
+      <label for="enquiry-breed-name">Gewünschte Hunderasse</label>
+      <input id="enquiry-breed-name" name="breed_name" type="text" readonly required>
+    </div>
+    <div class="breed-form-grid">
+      <div class="breed-form-field">
+        <label for="enquiry-gender">Gewünschtes Geschlecht</label>
+        <select id="enquiry-gender" name="gender" required>
+          <option value="">Bitte auswählen</option>
+          <option value="Rüde">Rüde</option>
+          <option value="Hündin">Hündin</option>
+          <option value="Keine Präferenz">Keine Präferenz</option>
+        </select>
+      </div>
+      <div class="breed-form-field">
+        <label for="enquiry-colour">Wunschfarbe</label>
+        <select id="enquiry-colour" name="colour" required>
+          <option value="">Bitte auswählen</option>
+          <option value="Keine Präferenz">Keine Präferenz</option>
+        </select>
+      </div>
+    </div>
+    <div class="breed-form-grid">
+      <div class="breed-form-field">
+        <label for="enquiry-first-name">Vorname</label>
+        <input id="enquiry-first-name" name="first_name" type="text" autocomplete="given-name" maxlength="75" required>
+      </div>
+      <div class="breed-form-field">
+        <label for="enquiry-last-name">Nachname</label>
+        <input id="enquiry-last-name" name="last_name" type="text" autocomplete="family-name" maxlength="75" required>
+      </div>
+    </div>
+    <div class="breed-form-grid">
+      <div class="breed-form-field">
+        <label for="enquiry-city">Stadt</label>
+        <input id="enquiry-city" name="city" type="text" autocomplete="address-level2" maxlength="100" required>
+      </div>
+      <div class="breed-form-field">
+        <label for="enquiry-postcode">Postleitzahl</label>
+        <input id="enquiry-postcode" name="postcode" type="text" autocomplete="postal-code" maxlength="20" required>
+      </div>
+    </div>
+    <div class="breed-form-grid">
+      <div class="breed-form-field">
+        <label for="enquiry-email">E-Mail-Adresse</label>
+        <input id="enquiry-email" name="email" type="email" autocomplete="email" maxlength="190" required>
+      </div>
+      <div class="breed-form-field">
+        <label for="enquiry-phone">Telefon / WhatsApp</label>
+        <input id="enquiry-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+      </div>
+    </div>
+    <div class="breed-form-field">
+      <label for="enquiry-message">Weitere Wünsche oder Fragen (optional)</label>
+      <textarea id="enquiry-message" name="additional_message" rows="5" maxlength="5000"></textarea>
+    </div>
+    <div class="breed-form-honeypot" aria-hidden="true">
+      <label for="enquiry-website">Website</label>
+      <input id="enquiry-website" name="website_url" type="text" tabindex="-1" autocomplete="off">
+    </div>
+    <div class="breed-form-consent">
+      <input id="enquiry-consent" name="consent_given" type="checkbox" required>
+      <label for="enquiry-consent">Ich habe die <a href="privacy-policy.html" target="_blank" rel="noopener">Datenschutzerklärung</a> gelesen und verstanden.</label>
+    </div>
+    <button class="btn btn-primary" type="submit">Unverbindliches Angebot anfragen</button>
+    <p id="breed-form-status" class="breed-form-status" role="status" aria-live="polite"></p>
+  </form>
+</section>
 </div>
 </div>
 </section>
