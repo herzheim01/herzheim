@@ -233,7 +233,7 @@
       Number.isFinite(Number(breed.price));
 
     price.textContent = hasPrice
-      ? `Vorgeschlagener Preis: ${new Intl.NumberFormat("de-DE", {
+      ? `Preis: ${new Intl.NumberFormat("de-DE", {
           style: "currency",
           currency: "EUR"
         }).format(Number(breed.price))}`
