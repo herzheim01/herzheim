@@ -218,6 +218,7 @@
                 ${field('Hauptüberschrift','main_heading')}
                 ${field('Unterüberschrift','sub_heading')}
                 ${textarea('Ausführliche Beschreibung','description',7)}
+                ${textarea('Pflegehinweise','care_information',7)}
                 <h3>Vier Eigenschaften</h3>
                 ${field('Eigenschaft 1','characteristic1')}
                 ${field('Eigenschaft 2','characteristic2')}
@@ -312,6 +313,7 @@
             landingForm.elements.main_heading.value=landing.main_heading??'';
             landingForm.elements.sub_heading.value=landing.sub_heading??'';
             landingForm.elements.description.value=landing.description??'';
+            landingForm.elements.care_information.value=landing.care_information??'';
             const characteristics=Array.isArray(landing.characteristics)?landing.characteristics:[];
             for(let i=0;i<4;i++)landingForm.elements['characteristic'+(i+1)].value=characteristics[i]??'';
             landingForm.elements.price.value=landing.price??'';
@@ -418,6 +420,7 @@
             main_heading:values.main_heading,
             sub_heading:values.sub_heading,
             description:values.description,
+            care_information:values.care_information,
             characteristics,
             price:values.price===''?null:Number(values.price),
             colour:values.colour,
