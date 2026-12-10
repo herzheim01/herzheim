@@ -1011,5 +1011,153 @@
     await load();
   }
 
-  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
+
+  async function processManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const groups=[
+      ['HERO-BEREICH',[
+        ['hero_eyebrow','Kleine Überschrift','Persönlich & transparent','input'],
+        ['hero_title','Hauptüberschrift','Unser gemeinsamer Weg zum neuen Zuhause','input'],
+        ['hero_intro','Einleitung','Hier können Sie Ihre Einführung für die Seite bearbeiten.','textarea']
+      ]],
+      ['PERSÖNLICHE ABHOLUNG',[
+        ['pickup_heading','Überschrift','Persönliche Abholung','input'],
+        ['pickup_intro','Einleitung','Informationen zur persönlichen Abholung Ihres Welpen.','textarea'],
+        ['pickup_text','Weitere Informationen','Beschreiben Sie hier den Ablauf der persönlichen Übergabe.','textarea']
+      ]],
+      ['LIEFERUNG INNERHALB DEUTSCHLANDS',[
+        ['delivery_heading','Überschrift','Lieferung innerhalb Deutschlands','input'],
+        ['delivery_intro','Einleitung','Informationen zu möglichen Lieferungen innerhalb Deutschlands.','textarea'],
+        ['delivery_text','Weitere Informationen','Beschreiben Sie hier Transportmöglichkeiten, Kosten und Terminvereinbarung.','textarea']
+      ]],
+      ['WOHL DES WELPEN',[
+        ['welfare_heading','Überschrift','Das Wohl Ihres Welpen steht im Mittelpunkt','input'],
+        ['welfare_intro','Einleitung','Informationen zum Wohlbefinden Ihres Welpen.','textarea'],
+        ['welfare_text','Weitere Informationen','Beschreiben Sie hier die Voraussetzungen für eine sichere und angemessene Übergabe.','textarea']
+      ]],
+      ['VORBEREITUNG AUF DAS NEUE ZUHAUSE',[
+        ['prep_heading','Überschrift','Bereiten Sie Ihr Zuhause vor','input'],
+        ['checklist_1','Vorbereitungspunkt 1','Ein gemütlicher Schlafplatz','input'],
+        ['checklist_2','Vorbereitungspunkt 2','Geeignete Futter- und Wassernäpfe','input'],
+        ['checklist_3','Vorbereitungspunkt 3','Altersgerechtes Welpenfutter','input'],
+        ['checklist_4','Vorbereitungspunkt 4','Ein passendes Geschirr und eine Leine','input'],
+        ['checklist_5','Vorbereitungspunkt 5','Geeignetes Welpenspielzeug','input'],
+        ['checklist_6','Vorbereitungspunkt 6','Eine sichere und ruhige Umgebung','input'],
+        ['prep_closing','Abschließender Text','Zeit, Geduld und Liebe sind besonders wichtig.','textarea']
+      ]],
+      ['ABSCHLUSS UND KONTAKTAUFRUF',[
+        ['cta_eyebrow','Kleine Überschrift','Der erste Schritt','input'],
+        ['cta_heading','Abschlussüberschrift','Bald beginnt Ihre gemeinsame Geschichte','input'],
+        ['cta_text','Abschlusstext','Hier können Sie Ihren abschließenden Text bearbeiten.','textarea'],
+        ['cta_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+      ]]
+    ];
+    const fields=groups.flatMap(group=>group[1]);
+    const key=name=>`services.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Unser Ablauf','Ablaufseite in der Datenbank verwalten.');
+      return;
+    }
+
+    async function load(){
+      if(!localStorage.getItem(tokenKey)){
+        location.replace('index.html?returnTo=process.html');
+        return;
+      }
+      try{
+        const listing=await request('/admin/pages?search=services&page=1&limit=100');
+        const page=(listing.pages||[]).find(item=>String(item.slug||'').toLowerCase()==='services');
+        if(!page)throw Error('Die bestehende Seite mit dem Slug „services“ wurde nicht gefunden. Es wurde keine neue Seite angelegt.');
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=process.html');
+          return;
+        }
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="process-retry">Erneut versuchen</button></section>`,'Unser Ablauf','Ablaufseite in der Datenbank verwalten.');
+        document.querySelector('#process-retry').addEventListener('click',load);
+      }
+    }
+
+    function render(page,sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const cards=groups.map(([heading,items])=>{
+        const controls=items.map(([name,label,defaultValue,type])=>{
+          const section=byKey.get(key(name));
+          const value=section?.content??defaultValue;
+          const control=type==='textarea'
+            ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+            : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+          return `<label class="content-field">${label}${control}</label>`;
+        }).join('');
+        return `<section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>${heading}</h2></div><p>${items.length} Felder</p></div><div class="content-list">${controls}</div></section>`;
+      }).join('');
+
+      const content=`<section class="editor-intro"><span>→</span><div><strong>Unser Ablauf – Datenbankverwaltung</strong><p>Bearbeiten Sie die Inhalte der bestehenden öffentlichen Seite. Änderungen werden zentral gespeichert.</p></div><button class="preview-link" id="process-logout" type="button">Abmelden</button></section>
+        <form id="process-sections">${cards}
+          <section class="editor-section"><p id="process-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'Unser Ablauf')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section>
+        </form>`;
+      shell(content,'Unser Ablauf','Texte und Inhalte der Ablaufseite bearbeiten.');
+
+      document.querySelector('#process-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+
+      document.querySelector('#process-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#process-save-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={
+              section_title:label,
+              content:String(values[name]??'').trim(),
+              sort_order:200+i
+            };
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${page.id}/sections`,{
+                method:'POST',
+                body:JSON.stringify({...payload,section_key:key(name)})
+              });
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Änderungen speichern';
+        }
+      });
+    }
+
+    await load();
+  }
+
+  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
 })();

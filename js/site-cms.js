@@ -67,7 +67,7 @@ const form=document.querySelector('form');if(form&&page==='contact.html'){form.a
         const key=String(section.section_key||'');
         // A locally published dashboard change takes precedence while working
         // with the static site / unavailable backend.
-        if(page!=='contact.html' && Object.prototype.hasOwnProperty.call(data.content||{},key)) return;
+        if(page!=="contact.html" && page!=="services.html" && Object.prototype.hasOwnProperty.call(data.content||{},key)) return;
         if(!key.startsWith(page+':') || section.content===null) return;
         const el=document.querySelector(`[data-cms-key="${CSS.escape(key)}"]`);
         if(el)el.textContent=section.content;
