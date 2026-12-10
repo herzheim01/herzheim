@@ -204,6 +204,29 @@ const form=document.querySelector('form');if(form&&page==='contact.html'){form.a
 
     const testimonials=value(4).testimonials||[];
     const reviewWrap=document.querySelector('.testimonial-grid');
+    if(page==='testimonials.html'&&reviewWrap&&reviewWrap.dataset.sampleReviews&&results[4].status==='fulfilled'&&testimonials.length){
+      const approvedSection=document.createElement('div');
+      approvedSection.className='approved-testimonials';
+      approvedSection.innerHTML=`
+        <div class="section-heading center">
+          <p class="eyebrow">Freigegebene Kundenstimmen</p>
+          <h2>Erfahrungen unserer <em>Familien</em></h2>
+          <p>Diese Rückmeldungen wurden von Kunden eingereicht und zur Veröffentlichung freigegeben.</p>
+        </div>
+        <div class="testimonial-grid">
+          ${testimonials.map(t=>`
+            <article class="testimonial-card">
+              <div class="eyebrow">Freigegebene Kundenstimme</div>
+              <blockquote>„${safe(t.quote)}“</blockquote>
+              <div class="review-author">
+                <span>${safe((t.author||'K').charAt(0))}</span>
+                <div><strong>${safe(t.author)}</strong><small>${safe(t.review_date||'Kundenstimme')}</small></div>
+              </div>
+            </article>`).join('')}
+        </div>`;
+      reviewWrap.insertAdjacentElement('afterend',approvedSection);
+    }
+
     if(page==='testimonials.html'&&reviewWrap&&!reviewWrap.dataset.sampleReviews&&results[4].status==='fulfilled'){
       reviewWrap.innerHTML=testimonials.length?testimonials.map(t=>`
         <article class="testimonial-card">
