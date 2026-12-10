@@ -8,6 +8,7 @@
     {file:'available-breeds.html',label:'Available Breeds',icon:'♧',admin:'breeds.html',note:'Rassefinder, Einleitung und Katalog'},
     {file:'testimonials.html',label:'Erfahrungen',icon:'☆',admin:'experiences.html',note:'Kundenstimmen und Feedback-Bereich'},
     {file:'services.html',label:'Unser Ablauf',icon:'→',admin:'process.html',note:'Ablauf, Schritte und Vorbereitung'},
+    {file:'faq.html',label:'Häufige Fragen',icon:'?',admin:'faq.html',note:'Fragen und Antworten'},
     {file:'contact.html',label:'Kontakt',icon:'✉',admin:'contact.html',note:'Kontakttexte und Kontaktbilder'},
     {file:'privacy-policy.html',label:'Datenschutz',icon:'◌',admin:'privacy.html',note:'Datenschutzhinweise und Rechtstexte'}
   ];
@@ -1159,5 +1160,140 @@
     await load();
   }
 
-  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
+
+  async function faqManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const fields=[
+      ['hero_title','Hauptüberschrift','Häufig gestellte Fragen (FAQ)','input'],
+      ['hero_subtitle','Unterüberschrift','Ihre Fragen – unsere Antworten','input'],
+      ['hero_intro','Einleitung','Die Entscheidung für einen Welpen ist etwas ganz Besonderes. Dabei entstehen natürlich viele Fragen. Hier finden Sie Antworten auf die wichtigsten Fragen rund um Ihren zukünftigen vierbeinigen Begleiter.','textarea'],
+      ['q1','Frage 1','Welche Hunderassen bieten Sie an?','input'],
+      ['a1','Antwort 1','Bei Herzheim finden Sie eine vielfältige Auswahl an Hunderassen. Entdecken Sie unsere Rassenseiten und erfahren Sie mehr über die Eigenschaften, Preise und Bedürfnisse Ihrer Wunschrasse.','textarea'],
+      ['q2','Frage 2','Wo befindet sich Herzheim?','input'],
+      ['a2','Antwort 2','Herzheim hat seinen Sitz in Deutschland. Informationen zum konkreten Standort Ihres gewünschten Welpen und zu persönlichen Besuchsmöglichkeiten erhalten Sie gerne auf Anfrage.','textarea'],
+      ['q3','Frage 3','Wie erfahre ich, welche Welpen aktuell verfügbar sind?','input'],
+      ['a3','Antwort 3','Senden Sie uns einfach eine unverbindliche Anfrage über die jeweilige Rassenseite. Wir informieren Sie persönlich über die aktuelle Verfügbarkeit.','textarea'],
+      ['q4','Frage 4','Kann ich Geschlecht und Farbe meines Welpen auswählen?','input'],
+      ['a4','Antwort 4','Gerne können Sie uns Ihre Wünsche bezüglich Geschlecht und Fellfarbe mitteilen. Je nach Verfügbarkeit helfen wir Ihnen dabei, einen passenden Welpen zu finden.','textarea'],
+      ['q5','Frage 5','Kann ich aktuelle Fotos und Videos meines Wunschwelpen erhalten?','input'],
+      ['a5','Antwort 5','Ja. Sobald ein passender Welpe verfügbar ist, stellen wir Ihnen gerne individuelle Informationen sowie aktuelle Fotos und Videos des jeweiligen Welpen zur Verfügung. Die Gruppenbilder auf unseren Rassenseiten dienen der Vorstellung der jeweiligen Hunderasse und zeigen nicht zwangsläufig Welpen, die aktuell verfügbar sind.','textarea'],
+      ['q6','Frage 6','Kann ich meinen Welpen persönlich kennenlernen?','input'],
+      ['a6','Antwort 6','Ja. Ein persönliches Kennenlernen ist ein wichtiger Bestandteil einer verantwortungsvollen Entscheidung. Gerne besprechen wir mit Ihnen die Besuchsmöglichkeiten und vereinbaren einen Termin.','textarea'],
+      ['q7','Frage 7','Wie viel kostet ein Welpe?','input'],
+      ['a7','Antwort 7','Die jeweiligen Preise finden Sie auf unseren Rassenseiten. Über den endgültigen Kaufpreis und mögliche zusätzliche Kosten informieren wir Sie transparent, bevor Sie den Vertrag unterzeichnen.','textarea'],
+      ['q8','Frage 8','Sind die Welpen geimpft und entwurmt?','input'],
+      ['a8','Antwort 8','Der individuelle Impf- und Entwurmungsstatus hängt vom Alter des jeweiligen Welpen und den tierärztlichen Empfehlungen ab. Die entsprechenden Informationen und Unterlagen können Sie vor Ihrer Kaufentscheidung einsehen.','textarea'],
+      ['q9','Frage 9','Sind die Welpen gechippt?','input'],
+      ['a9','Antwort 9','Informationen zur Kennzeichnung und zum Mikrochip erhalten Sie individuell für Ihren ausgewählten Welpen. Relevante Nachweise stellen wir Ihnen, sofern vorhanden, zur Einsicht zur Verfügung.','textarea'],
+      ['q10','Frage 10','Welche Unterlagen erhalte ich?','input'],
+      ['a10','Antwort 10','Vor dem Kauf informieren wir Sie über die Gesundheitsunterlagen, tierärztlichen Bescheinigungen und weitere Dokumente, die für Ihren Wunschwelpen vorliegen. Die vereinbarten Unterlagen und Leistungen werden im Kaufvertrag festgehalten.','textarea'],
+      ['q11','Frage 11','Ab welchem Alter darf mein Welpe bei mir einziehen?','input'],
+      ['a11','Antwort 11','Welpen sollten grundsätzlich frühestens im Alter von acht Wochen von ihrer Mutter getrennt werden. Abhängig von Entwicklung, Gesundheitszustand und den geltenden Vorschriften kann ein späterer Zeitpunkt erforderlich sein.','textarea'],
+      ['q12','Frage 12','Wie kann ich einen Welpen reservieren?','input'],
+      ['a12','Antwort 12','Sobald Sie Ihren Wunschwelpen kennengelernt und alle wichtigen Informationen geprüft haben, können wir eine Reservierung besprechen. Die Reservierungsbedingungen, der Kaufpreis und die Zahlungsmodalitäten werden schriftlich festgehalten.','textarea'],
+      ['q13','Frage 13','Welche Zahlungsmöglichkeiten gibt es?','input'],
+      ['a13','Antwort 13','Die verfügbaren Zahlungsmöglichkeiten teilen wir Ihnen vor Vertragsabschluss mit. Alle Zahlungsbedingungen werden in der schriftlichen Reservierungs- und Kaufvereinbarung festgehalten.','textarea'],
+      ['q14','Frage 14','Kann ich meinen Welpen persönlich abholen?','input'],
+      ['a14','Antwort 14','Ja. Eine persönliche Abholung ist nach vorheriger Terminvereinbarung möglich.','textarea'],
+      ['q15','Frage 15','Ist eine Lieferung innerhalb Deutschlands möglich?','input'],
+      ['a15','Antwort 15','Bitte fragen Sie uns nach den verfügbaren Liefermöglichkeiten. Sofern eine tiergerechte Lieferung möglich ist, werden Kosten, Bedingungen und Liefertermin im Voraus gemeinsam vereinbart.','textarea'],
+      ['q16','Frage 16','Was passiert, wenn mein Wunschwelpe gerade nicht verfügbar ist?','input'],
+      ['a16','Antwort 16','Teilen Sie uns gerne Ihre Wünsche mit. Sobald ein passender Welpe verfügbar ist, können wir Sie auf Wunsch darüber informieren.','textarea'],
+      ['q17','Frage 17','Kann ich auch als Hundeanfänger einen Welpen bei Herzheim finden?','input'],
+      ['a17','Antwort 17','Natürlich freuen wir uns auch über Ihre Anfrage, wenn Sie bisher noch keinen eigenen Hund hatten. Wichtig ist, dass Sie sich ausreichend über die Bedürfnisse Ihrer Wunschrasse informieren und bereit sind, Ihrem neuen Familienmitglied Zeit, Liebe und Aufmerksamkeit zu schenken.','textarea'],
+      ['q18','Frage 18','Kann ich Herzheim auch nach der Übergabe noch kontaktieren?','input'],
+      ['a18','Antwort 18','Auch nachdem Ihr Welpe bei Ihnen eingezogen ist, können Sie sich bei Fragen gerne an uns wenden. Schließlich beginnt mit der Ankunft Ihres Welpen ein ganz neuer Lebensabschnitt.','textarea'],
+      ['cta_heading','Abschlussüberschrift','Haben Sie noch weitere Fragen?','input'],
+      ['cta_text','Abschlusstext','Jede Familie ist einzigartig, und nicht alle Fragen lassen sich auf einer Website beantworten. Zögern Sie nicht, uns persönlich zu kontaktieren. Wir freuen uns darauf, Sie kennenzulernen und Sie auf Ihrem Weg zu einem neuen Familienmitglied zu begleiten.','textarea'],
+      ['cta_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+    ];
+    const key=name=>`faq.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Häufige Fragen','FAQ-Seite in der Datenbank verwalten.');
+      return;
+    }
+    async function load(){
+      if(!localStorage.getItem(tokenKey)){
+        location.replace('index.html?returnTo=faq.html');
+        return;
+      }
+      try{
+        const listing=await request('/admin/pages?search=faq&page=1&limit=100');
+        const page=(listing.pages||[]).find(item=>String(item.slug||'').toLowerCase()==='faq');
+        if(!page)throw Error('Die FAQ-Seite mit dem Slug „faq“ wurde nicht gefunden.');
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=faq.html');
+          return;
+        }
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="faq-retry">Erneut versuchen</button></section>`,'Häufige Fragen','FAQ-Seite in der Datenbank verwalten.');
+        document.querySelector('#faq-retry').addEventListener('click',load);
+      }
+    }
+    function render(page,sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const controls=fields.map(([name,label,defaultValue,type])=>{
+        const section=byKey.get(key(name));
+        const value=section?.content??defaultValue;
+        const control=type==='textarea'
+          ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+          : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+        return `<label class="content-field">${label}${control}</label>`;
+      }).join('');
+      const content=`<section class="editor-intro"><span>?</span><div><strong>Häufig gestellte Fragen – Datenbankverwaltung</strong><p>Bearbeiten Sie die Einleitung, alle 18 Fragen und Antworten sowie den abschließenden Kontaktbereich.</p></div><button class="preview-link" id="faq-logout" type="button">Abmelden</button></section>
+        <form id="faq-sections"><section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>FAQ und Kontaktbereich</h2></div><p>${fields.length} Felder</p></div><div class="content-list">${controls}</div></section>
+        <section class="editor-section"><p id="faq-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'Häufig gestellte Fragen')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section></form>`;
+      shell(content,'Häufig gestellte Fragen','Fragen und Antworten der FAQ-Seite bearbeiten.');
+      document.querySelector('#faq-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+      document.querySelector('#faq-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#faq-save-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={section_title:label,content:String(values[name]??'').trim(),sort_order:300+i};
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${page.id}/sections`,{method:'POST',body:JSON.stringify({...payload,section_key:key(name)})});
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle FAQ-Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Änderungen speichern';
+        }
+      });
+    }
+    await load();
+  }
+
+  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current?.file==='faq.html') faqManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
 })();

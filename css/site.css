@@ -676,3 +676,19 @@ body{color:var(--hz-ink);background:#fff;font-size:15px;line-height:1.78;-webkit
   .contact-closing{padding:48px 0}
   .contact-closing h2{font-size:29px}
 }
+
+/* FAQ page */
+.faq-subtitle{font-family:'DM Sans',sans-serif;font-size:clamp(17px,2vw,22px);font-weight:600;color:#718077;margin:0 0 14px}
+.faq-container{max-width:900px}
+.faq-list{display:grid;gap:13px}
+.faq-item{background:#fff;border:1px solid #e5ebe3;border-radius:15px;overflow:hidden;box-shadow:0 7px 22px rgba(36,63,44,.035);transition:border-color .2s,box-shadow .2s}
+.faq-item[open]{border-color:#cbd9c9;box-shadow:0 12px 28px rgba(36,63,44,.07)}
+.faq-item summary{position:relative;display:flex;align-items:center;justify-content:space-between;gap:20px;padding:21px 58px 21px 24px;cursor:pointer;list-style:none;color:#304a37;font-weight:700;font-size:14px;line-height:1.55}
+.faq-item summary::-webkit-details-marker{display:none}
+.faq-item summary:after{content:'+';position:absolute;right:22px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#eef2e9;color:#557453;font-size:21px;font-weight:400;line-height:1}
+.faq-item[open] summary:after{content:'−';background:#294e3a;color:#fff}
+.faq-item summary:focus-visible{outline:3px solid #d4ae72;outline-offset:-4px;border-radius:12px}
+.faq-answer{padding:0 24px 21px;border-top:1px solid #edf0eb}
+.faq-answer p{margin:15px 0 0;color:#718077;font-size:13px;line-height:1.9}
+.faq-item[open] summary{color:#294e3a}
+@media(max-width:600px){.faq-item summary{padding:18px 54px 18px 17px;font-size:13px}.faq-item summary:after{right:15px}.faq-answer{padding:0 17px 17px}.faq-answer p{font-size:12px}}
