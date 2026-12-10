@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Herzheim – Hunderassen entdecken, verantwortungsvolle Begleitung und persönliche Beratung."><meta name="theme-color" content="#254b3a">
+<title>Startseite | Herzheim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css"><script src="js/api.js" defer></script><script src="js/site.js" defer></script>
+</head><body>
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<div class="announcement"><div class="container announcement-inner"><span><i>✦</i> Ein Hund ist Familienmitglied – wir nehmen uns Zeit für die richtige Entscheidung.</span><a href="contact.html">Persönlich beraten lassen <b>→</b></a></div></div>
+<header class="site-header"><div class="container nav-wrap">
+<a class="brand" href="index.html" aria-label="Herzheim Startseite"><span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 27c-6.5 0-12 4.1-12 9.2 0 4 3.6 6.3 7.2 5.2 3.1-1 6.5-1 9.6 0 3.6 1.1 7.2-1.2 7.2-5.2C36 31.1 30.5 27 24 27Z"/><ellipse cx="11" cy="19" rx="4.6" ry="6" transform="rotate(-24 11 19)"/><ellipse cx="22" cy="12" rx="4.6" ry="6"/><ellipse cx="34" cy="15" rx="4.6" ry="6" transform="rotate(22 34 15)"/></svg></span><span class="brand-copy"><strong>Herzheim</strong><small>Mit Herz. Mit Verantwortung.</small></span></a>
+<button class="menu-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+<nav class="nav-links" id="primary-nav" aria-label="Hauptnavigation"><a href="index.html" class="active">Startseite</a><a href="about-us.html" class="">Über uns</a><a href="available-breeds.html" class="">Available Breeds</a><a href="testimonials.html" class="">Erfahrungen</a><a href="blog.html" class="">Blog</a><a href="services.html" class="">Unser Ablauf</a><a href="faq.html" class="">FAQ</a><a href="contact.html" class="">Kontakt</a></nav>
+<a class="nav-cta" href="contact.html">Welpen anfragen <span>→</span></a>
+</div></header>
+<main id="inhalt"><section class="hero hero-modern" aria-label="Willkommen bei Herzheim">
+  <div class="container hero-modern-grid">
+    <div class="hero-modern-copy">
+      <p class="hero-kicker"><span>🐾</span> Verantwortungsvolle Hundevermittlung</p>
+      <h1 data-cms-key="index.html:h1:0">Der richtige Hund.<br><em>Das richtige Zuhause.</em></h1>
+      <p class="hero-lead" data-cms-key="index.html:p:1">Entdecken Sie besondere Hunderassen und finden Sie einen Begleiter, der zu Ihrer Familie und Ihrem Alltag passt.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="available-breeds.html">Hunderassen entdecken <b>→</b></a>
+        <a class="btn btn-outline" href="contact.html">Jetzt unverbindlich anfragen</a>
+      </div>
+      <div class="hero-stats" aria-label="Unsere Versprechen">
+        <div><strong>24+</strong><span>Begleitete Familien</span></div>
+        <div><strong>3</strong><span>Beliebte Rassen</span></div>
+        <div><strong>100%</strong><span>Persönliche Beratung</span></div>
+      </div>
+    </div>
+    <div class="hero-modern-media hero-slider" aria-roledescription="Karussell" aria-label="Hunde kennenlernen">
+      <div class="hero-slider-track">
+        <figure class="hero-slide is-active" data-slide="0" aria-label="Bild 1 von 3">
+          <img src="img/hero/pedigree-1.jpg" alt="Golden Retriever mit zuverlässigem, ruhigem Blick" fetchpriority="high">
+        </figure>
+        <figure class="hero-slide" data-slide="1" aria-label="Bild 2 von 3" aria-hidden="true">
+          <img src="img/hero/pedigree-2.jpg" alt="Französische Bulldogge als liebevoller Familienhund" loading="lazy">
+        </figure>
+        <figure class="hero-slide" data-slide="2" aria-label="Bild 3 von 3" aria-hidden="true">
+          <img src="img/hero/pedigree-3.jpg" alt="Corgi und Retriever gemeinsam in der Natur" loading="lazy">
+        </figure>
+      </div>
+      <div class="hero-media-tag"><span>♥</span><div><strong>Mit Herz vermittelt</strong><small>Tierwohl steht immer an erster Stelle</small></div></div>
+      <div class="hero-slider-controls" aria-label="Hero-Bilder">
+        <div class="hero-slider-dots" role="group" aria-label="Bild auswählen">
+          <button class="hero-dot is-active" type="button" aria-label="Bild 1 anzeigen" aria-pressed="true" data-go-to="0"></button>
+          <button class="hero-dot" type="button" aria-label="Bild 2 anzeigen" aria-pressed="false" data-go-to="1"></button>
+          <button class="hero-dot" type="button" aria-label="Bild 3 anzeigen" aria-pressed="false" data-go-to="2"></button>
+        </div>
+        <div class="hero-slider-arrows">
+          <button class="hero-arrow" type="button" data-direction="prev" aria-label="Vorheriges Bild">←</button>
+          <button class="hero-arrow" type="button" data-direction="next" aria-label="Nächstes Bild">→</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+<section class="trust-strip"><div class="container trust-grid"><div><strong>✓</strong><span>Tierwohl zuerst</span></div><div><strong>✓</strong><span>Offene Kommunikation</span></div><div><strong>✓</strong><span>Passende Familien</span></div><div><strong>✓</strong><span>Begleitung mit Herz</span></div></div></section>
+<section class="section"><div class="container"><div class="section-heading center"><p class="eyebrow" data-cms-key="index.html:p:6">Schön, dass Sie da sind</p><h2 data-cms-key="index.html:h2:0">Ein guter Start beginnt mit <em>einer guten Entscheidung.</em></h2><p data-cms-key="index.html:p:7">Ein Hund begleitet Sie viele Jahre. Deshalb möchten wir Ihnen helfen, sich in Ruhe zu informieren und eine Entscheidung zu treffen, die zu Ihrem Alltag und zu den Bedürfnissen des Tieres passt.</p></div><div class="feature-grid"><article class="feature-card"><div class="feature-icon">♡</div><h3 data-cms-key="index.html:h3:0">Mit Herz ausgewählt</h3><p data-cms-key="index.html:p:8">Wir stellen das Wohl jedes Hundes und eine passende Mensch-Hund-Beziehung in den Mittelpunkt.</p><a href="about-us.html">Unsere Werte kennenlernen <b>→</b></a></article><article class="feature-card"><div class="feature-icon">⌕</div><h3 data-cms-key="index.html:h3:1">Rassen entdecken</h3><p data-cms-key="index.html:p:9">Erfahren Sie mehr über Charakter, Bewegungsbedarf, Pflege und den Alltag verschiedener Rassen.</p><a href="available-breeds.html">Zu Available Breeds <b>→</b></a></article><article class="feature-card"><div class="feature-icon">☏</div><h3 data-cms-key="index.html:h3:2">Persönlich beraten</h3><p data-cms-key="index.html:p:10">Sie haben Fragen? Wir nehmen uns Zeit für Ihr Anliegen und den persönlichen Austausch.</p><a href="contact.html">Kontakt aufnehmen <b>→</b></a></article></div></div></section>
+<section class="section section-soft"><div class="container split-section"><div class="split-image"><img src="img/hero/pedigree-3.jpg" alt="Zwei Hunde gemeinsam in der Natur"><span class="image-stamp">Herzheim<br>mit Verantwortung</span></div><div class="split-copy"><p class="eyebrow" data-cms-key="index.html:p:11">Was uns wichtig ist</p><h2 data-cms-key="index.html:h2:1">Ein Welpe ist kein Produkt. <em>Er ist ein neues Familienmitglied.</em></h2><p data-cms-key="index.html:p:12">Vertrauen entsteht durch ehrliche Informationen, nachvollziehbare Abläufe und genügend Zeit. Wir möchten Interessenten dabei unterstützen, die Entscheidung gut informiert und ohne Druck zu treffen.</p><ul class="check-list"><li>Das Wohl des Hundes hat Vorrang</li><li>Fragen und Informationen offen besprechen</li><li>Rasse und Lebenssituation gemeinsam betrachten</li><li>Verantwortung über den ersten Kontakt hinaus</li></ul><a class="btn btn-primary" href="services.html">So begleiten wir Sie <b>→</b></a></div></div></section>
+<section class="section"><div class="container"><div class="section-heading"><p class="eyebrow" data-cms-key="index.html:p:13">Unsere Rassen</p><h2 data-cms-key="index.html:h2:2">Finden Sie den Hund, <em>der zu Ihnen passt.</em></h2><p data-cms-key="index.html:p:14">Jede Rasse bringt eigene Eigenschaften und Bedürfnisse mit. Lernen Sie einige der Rassen kennen, über die wir informieren.</p></div><div class="breed-cards"><article class="breed-card"><img src="img/breeds/Franzoesische-Bulldogge.webp" alt="Französische Bulldogge"><div><small>Kompakt & menschenbezogen</small><h3 data-cms-key="index.html:h3:3">Französische Bulldogge</h3><a href="available-breeds.html#franzoesische-bulldogge">Rasse entdecken →</a></div></article><article class="breed-card"><img src="img/breeds/Dackel.webp" alt="Dackel"><div><small>Mutig & eigenständig</small><h3 data-cms-key="index.html:h3:4">Dackel</h3><a href="available-breeds.html#dackel">Rasse entdecken →</a></div></article><article class="breed-card"><img src="img/breeds/Labrador-Retriever.webp" alt="Labrador Retriever"><div><small>Freundlich & aktiv</small><h3 data-cms-key="index.html:h3:5">Labrador Retriever</h3><a href="available-breeds.html#labrador-retriever">Rasse entdecken →</a></div></article></div><div class="center-button"><a class="btn btn-outline" href="available-breeds.html">Alle Rassen ansehen <b>→</b></a></div></div></section>
+<section class="section section-dark"><div class="container steps-wrap"><div><p class="eyebrow" data-cms-key="index.html:p:15">Der Weg zu Ihrem neuen Begleiter</p><h2 data-cms-key="index.html:h2:3">In vier Schritten zu <em>einem guten Gefühl.</em></h2><p data-cms-key="index.html:p:16">Wir möchten, dass Sie wissen, was Sie erwartet. Deshalb setzen wir auf einen klaren, persönlichen Ablauf.</p><a class="btn btn-light" href="services.html">Unser Ablauf im Detail →</a></div><div class="steps-list"><div><b>01</b><span><strong>Informieren</strong><small>Rassen, Bedürfnisse und Fragen kennenlernen.</small></span></div><div><b>02</b><span><strong>Kontakt aufnehmen</strong><small>Ihr Anliegen und Ihre Wünsche persönlich besprechen.</small></span></div><div><b>03</b><span><strong>Kennenlernen</strong><small>Erwartungen, Alltag und Passung in Ruhe prüfen.</small></span></div><div><b>04</b><span><strong>Gut vorbereitet starten</strong><small>Den Einzug verantwortungsvoll vorbereiten.</small></span></div></div></div></section>
+<section class="section"><div class="container"><div class="section-heading center"><p class="eyebrow" data-cms-key="index.html:p:17">Stimmen & Erfahrungen</p><h2 data-cms-key="index.html:h2:4">Vertrauen wächst <em>im Miteinander.</em></h2><p data-cms-key="index.html:p:18">Hier veröffentlichen wir ausschließlich Rückmeldungen, die uns tatsächlich vorliegen und deren Veröffentlichung freigegeben wurde.</p></div><div class="review-preview"><div class="review-mark">“</div><blockquote>Ihre authentische Erfahrung kann anderen Familien bei einer gut überlegten Entscheidung helfen.</blockquote><p data-cms-key="index.html:p:19">Dieser Bereich ist für freigegebene Kundenstimmen vorgesehen.</p><a href="testimonials.html">Erfahrungsberichte ansehen →</a></div></div></section>
+<section class="cta-band"><div class="container cta-inner"><div><p class="eyebrow" data-cms-key="index.html:p:20">Wir sind gerne für Sie da</p><h2 data-cms-key="index.html:h2:5">Sie haben Fragen oder möchten uns kennenlernen?</h2><p data-cms-key="index.html:p:21">Schreiben Sie uns – wir freuen uns auf einen persönlichen Austausch.</p></div><a class="btn btn-primary" href="contact.html">Jetzt Kontakt aufnehmen <b>→</b></a></div></section></main>
+<footer class="site-footer"><div class="container footer-main">
+<div class="footer-brand"><a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 27c-6.5 0-12 4.1-12 9.2 0 4 3.6 6.3 7.2 5.2 3.1-1 6.5-1 9.6 0 3.6 1.1 7.2-1.2 7.2-5.2C36 31.1 30.5 27 24 27Z"/><ellipse cx="11" cy="19" rx="4.6" ry="6" transform="rotate(-24 11 19)"/><ellipse cx="22" cy="12" rx="4.6" ry="6"/><ellipse cx="34" cy="15" rx="4.6" ry="6" transform="rotate(22 34 15)"/></svg></span><span class="brand-copy"><strong>Herzheim</strong><small>Mit Herz. Mit Verantwortung.</small></span></a><p data-cms-key="index.html:p:22">Ein guter Start ins gemeinsame Leben beginnt mit Zeit, ehrlicher Information und dem Wohl des Hundes an erster Stelle.</p><a class="footer-contact-link" href="contact.html">Wir freuen uns auf Ihre Nachricht <b>→</b></a></div>
+<div><h3 data-cms-key="index.html:h3:6">Entdecken</h3><a href="index.html">Startseite</a><a href="about-us.html">Über uns</a><a href="available-breeds.html">Available Breeds</a><a href="testimonials.html">Erfahrungen</a></div>
+<div><h3 data-cms-key="index.html:h3:7">Service & Kontakt</h3><a href="services.html">Unser Ablauf</a><a href="contact.html">Kontakt & Anfrage</a><a href="privacy-policy.html">Datenschutz</a><a href="mailto:kontakt@herzheim.de">kontakt@herzheim.de</a></div>
+<div class="footer-note"><h3 data-cms-key="index.html:h3:8">Unser Versprechen</h3><p data-cms-key="index.html:p:23">Keine übereilten Entscheidungen. Keine anonymen Versprechen. Wir möchten, dass Mensch und Hund langfristig zusammenpassen.</p><span class="footer-paw">✦</span></div>
+</div><div class="container footer-bottom"><span>© <span data-year></span> Herzheim</span><span>Mit Herz. Mit Verantwortung. <a href="privacy-policy.html">Datenschutz</a></span></div></footer>
+<div class="translate-panel" aria-hidden="true"><div class="translate-heading"><span>Sprache</span><small>Language</small></div><div class="language-options" role="group" aria-label="Sprache auswählen"><button type="button" data-language="de" class="is-active"><span>DE</span><strong>Deutsch</strong><small>Deutschland · Österreich · Schweiz</small></button><button type="button" data-language="en"><span>EN</span><strong>English</strong><small>Deutschsprachige Website übersetzen</small></button><button type="button" data-language="fr"><span>FR</span><strong>Français</strong><small>Traduire le site web</small></button></div><div id="google_translate_element" hidden></div></div>
+<button class="float-btn translate" type="button" aria-label="Sprache auswählen" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h10M9 3v2m2 0c-.5 4-3 7-6 9m1-6c1 2 3 4 5 5m2 8 4.2-11 4.2 11m-7-3h5.6"/></svg></button>
+<a class="float-btn whatsapp" href="https://wa.me/49XXXXXXXXXX" target="_blank" rel="noopener" aria-label="WhatsApp kontaktieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.5 2.3 2.2 4 4.5 4.5l1.2-1.2 2 1c-.3 1.6-1.4 2.3-2.8 2.1-3.7-.6-6.5-3.4-7.1-7.1-.2-1.4.5-2.5 2.1-2.8l1 2Z"/></svg></a>
+<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'de',includedLanguages:'de,en,fr',layout:google.translate.TranslateElement.InlineLayout.HORIZONTAL,autoDisplay:false},'google_translate_element')}</script><script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<script src="js/site-cms.js" defer></script>
+</body></html>

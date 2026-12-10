@@ -692,3 +692,105 @@ body{color:var(--hz-ink);background:#fff;font-size:15px;line-height:1.78;-webkit
 .faq-answer p{margin:15px 0 0;color:#718077;font-size:13px;line-height:1.9}
 .faq-item[open] summary{color:#294e3a}
 @media(max-width:600px){.faq-item summary{padding:18px 54px 18px 17px;font-size:13px}.faq-item summary:after{right:15px}.faq-answer{padding:0 17px 17px}.faq-answer p{font-size:12px}}
+
+/* Homepage hero – new Herzheim introduction */
+.hero-modern .hero-subtitle{
+  max-width:590px;
+  margin:0 0 18px;
+  color:#9a7650;
+  font-family:'Playfair Display',serif;
+  font-size:clamp(21px,2.2vw,29px);
+  font-weight:600;
+  line-height:1.35;
+}
+.hero-modern .hero-lead{
+  margin-bottom:14px;
+}
+.hero-modern .hero-emphasis{
+  margin:18px 0 24px;
+  color:#294e3a;
+  font-size:15px;
+  font-weight:700;
+  line-height:1.6;
+}
+@media(max-width:850px){
+  .hero-modern .hero-subtitle,
+  .hero-modern .hero-emphasis{
+    margin-left:auto;
+    margin-right:auto;
+  }
+}
+
+/* Homepage values, emotional section and closing invitation */
+.value-item{
+  padding:15px 18px;
+  margin-top:12px;
+  background:#f7f8f4;
+  border:1px solid #e8ece4;
+  border-left:3px solid #b99568;
+  border-radius:10px;
+}
+.value-item h3{
+  margin:0 0 6px;
+  color:#294e3a;
+  font-family:'Playfair Display',serif;
+  font-size:17px;
+  line-height:1.4;
+}
+.value-item p{
+  margin:0;
+  color:#718077;
+  font-size:13px;
+  line-height:1.8;
+}
+.more-than-dog{
+  max-width:850px;
+}
+.more-than-dog p:not(.eyebrow){
+  max-width:760px;
+  margin:14px auto 0;
+  color:#718077;
+  font-size:15px;
+  line-height:1.95;
+}
+.more-than-dog .more-than-dog-signature{
+  margin-top:24px;
+  color:#294e3a;
+  font-family:'Playfair Display',serif;
+  font-size:19px;
+  font-weight:700;
+}
+.closing-invitation .cta-inner{
+  max-width:900px;
+  margin:0 auto;
+}
+.closing-invitation .cta-inner>div{
+  width:100%;
+}
+.closing-invitation .cta-inner p{
+  max-width:760px;
+  line-height:1.85;
+}
+.closing-invitation .closing-signature{
+  margin-top:20px;
+  color:#fff;
+  font-family:'Playfair Display',serif;
+  font-size:17px;
+  font-weight:700;
+}
+.closing-actions{
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:13px;
+  margin-top:25px;
+}
+.closing-actions .btn{
+  margin:0;
+}
+@media(max-width:600px){
+  .value-item{padding:13px 15px}
+  .more-than-dog p:not(.eyebrow){font-size:14px}
+  .closing-actions{flex-direction:column;align-items:stretch}
+  .closing-actions .btn{width:100%;justify-content:center}
+}

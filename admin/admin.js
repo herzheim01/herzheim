@@ -757,6 +757,96 @@
   async function homepageManager(){
     const api=window.HerzheimAPI?.baseUrl;
     const tokenKey='herzheim_breeds_admin_token';
+    const pageId=2;
+    const key=name=>`index.html:managed:${name}`;
+    const groups=[
+      ['KOPFZEILE & VERTRAUENSELEMENTE',[
+        ['announcement_text','Hinweisleiste – Text','Ein Hund ist Familienmitglied – wir nehmen uns Zeit für die richtige Entscheidung.','textarea'],
+        ['announcement_link_text','Hinweisleiste – Linktext','Persönlich beraten lassen','input'],
+        ['trust_1','Vertrauenselement 1','Tierwohl zuerst','input'],
+        ['trust_2','Vertrauenselement 2','Offene Kommunikation','input'],
+        ['trust_3','Vertrauenselement 3','Passende Familien','input'],
+        ['trust_4','Vertrauenselement 4','Begleitung mit Herz','input']
+      ]],
+      ['HERO-BEREICH',[
+        ['hero_title','Hauptüberschrift','Herzheim – Wo Herzen ein Zuhause finden.','input'],
+        ['hero_subtitle','Unterüberschrift','Ein neuer Freund. Ein neues Familienmitglied. Eine Liebe fürs Leben.','input'],
+        ['hero_text_1','Einleitung – Absatz 1','Manche Begegnungen verändern unser Leben für immer. Ein liebevoller Blick, eine kleine Pfote und das wunderbare Gefühl, endlich den richtigen Begleiter gefunden zu haben.','textarea'],
+        ['hero_text_2','Einleitung – Absatz 2','Bei Herzheim möchten wir Menschen und Hunde zusammenbringen, die zueinander passen. Denn ein Hund ist weit mehr als ein Haustier – er ist ein treuer Freund, ein Familienmitglied und ein Begleiter für viele unvergessliche Momente.','textarea'],
+        ['hero_emphasis','Hervorgehobener Text','Entdecken Sie Ihren zukünftigen Wegbegleiter.','input']
+      ]],
+      ['WILLKOMMEN BEI HERZHEIM',[
+        ['welcome_title','Überschrift','Herzlich willkommen bei Herzheim','input'],
+        ['welcome_p1','Absatz 1','Wir sind in Deutschland ansässig und teilen eine besondere Leidenschaft für Hunde und die einzigartige Verbindung zwischen Mensch und Tier.','textarea'],
+        ['welcome_p2','Absatz 2','Unser Ziel ist es, zukünftige Hundehalter auf dem Weg zu ihrem neuen Familienmitglied persönlich und verantwortungsvoll zu begleiten.','textarea'],
+        ['welcome_p3','Absatz 3','Dabei stehen das Wohl der Hunde, ein liebevoller Umgang, Transparenz und die individuellen Bedürfnisse jeder Familie im Mittelpunkt.','textarea'],
+        ['welcome_p4','Absatz 4','Ob Sie bereits Erfahrung mit Hunden haben oder zum ersten Mal einem Hund ein Zuhause schenken möchten – wir möchten Ihnen dabei helfen, eine bewusste und langfristig richtige Entscheidung zu treffen.','textarea']
+      ]],
+      ['UNSERE WERTE',[
+        ['values_title','Überschrift','Was uns wichtig ist','input'],
+        ['value_1_title','Wert 1 – Überschrift','Tierwohl an erster Stelle','input'],
+        ['value_1_text','Wert 1 – Beschreibung','Die Gesundheit, das Wohlbefinden und die individuellen Bedürfnisse jedes Hundes stehen im Mittelpunkt einer verantwortungsvollen Vermittlung.','textarea'],
+        ['value_2_title','Wert 2 – Überschrift','Liebe und Verantwortung','input'],
+        ['value_2_text','Wert 2 – Beschreibung','Ein Hund verdient nicht einfach irgendein Zuhause, sondern ein Zuhause, in dem er geliebt, verstanden und respektiert wird.','textarea'],
+        ['value_3_title','Wert 3 – Überschrift','Transparenz und Vertrauen','input'],
+        ['value_3_text','Wert 3 – Beschreibung','Eine offene Kommunikation und nachvollziehbare Informationen über Herkunft, Gesundheitszustand und verfügbare Unterlagen sind die Grundlage für eine vertrauensvolle Entscheidung.','textarea'],
+        ['value_4_title','Wert 4 – Überschrift','Persönliche Beratung','input'],
+        ['value_4_text','Wert 4 – Beschreibung','Jede Familie ist anders. Deshalb ist es uns wichtig, Ihre Wünsche, Erfahrungen und Lebensumstände kennenzulernen.','textarea'],
+        ['value_5_title','Wert 5 – Überschrift','Eine Entscheidung fürs Leben','input'],
+        ['value_5_text','Wert 5 – Beschreibung','Die Aufnahme eines Hundes ist eine langfristige Verantwortung. Wir möchten Sie dabei unterstützen, diese Entscheidung mit einem guten Gefühl zu treffen.','textarea']
+      ]],
+      ['UNSERE HUNDERASSEN',[
+        ['breeds_title','Überschrift','Entdecken Sie unsere Hunderassen','input'],
+        ['breeds_p1','Einleitung – Absatz 1','Jeder Hund ist einzigartig. Jede Rasse bringt ihren eigenen Charakter, besondere Eigenschaften und individuelle Bedürfnisse mit.','textarea'],
+        ['breeds_p2','Einleitung – Absatz 2','Vom kleinen, anhänglichen Familienbegleiter bis zum sportlichen und aktiven Vierbeiner – entdecken Sie unterschiedliche Hunderassen und erfahren Sie, welcher Hund am besten zu Ihrem Leben passen könnte.','textarea'],
+        ['breeds_p3','Einleitung – Absatz 3','Lernen Sie die verschiedenen Rassen, ihre Persönlichkeiten, Bedürfnisse und Besonderheiten kennen.','textarea']
+      ]],
+      ['DER WEG ZUM NEUEN FAMILIENMITGLIED',[
+        ['process_title','Überschrift','Ihr Weg zum neuen Familienmitglied','input'],
+        ['process_intro','Einleitung','Wir begleiten Sie persönlich und verantwortungsvoll – vom ersten Interesse bis zum Einzug Ihres neuen Familienmitglieds.','textarea'],
+        ['step_1_title','Schritt 1 – Überschrift','Entdecken','input'],
+        ['step_1_text','Schritt 1 – Beschreibung','Lernen Sie unsere Hunderassen kennen und informieren Sie sich über aktuell verfügbare Welpen.','textarea'],
+        ['step_2_title','Schritt 2 – Überschrift','Kontakt aufnehmen','input'],
+        ['step_2_text','Schritt 2 – Beschreibung','Erzählen Sie uns etwas über sich, Ihre Familie, Ihre Erfahrungen mit Hunden und Ihre Vorstellungen von Ihrem zukünftigen Begleiter.','textarea'],
+        ['step_3_title','Schritt 3 – Überschrift','Kennenlernen','input'],
+        ['step_3_text','Schritt 3 – Beschreibung','Erhalten Sie individuelle Informationen, aktuelle Bilder und Videos des Hundes. Klären Sie offene Fragen und vereinbaren Sie nach Möglichkeit ein persönliches Kennenlernen.','textarea'],
+        ['step_4_title','Schritt 4 – Überschrift','Gemeinsam entscheiden','input'],
+        ['step_4_text','Schritt 4 – Beschreibung','Wenn alles passt, besprechen wir mit Ihnen die Vertragsbedingungen, die erforderlichen Unterlagen und den weiteren Ablauf.','textarea'],
+        ['step_5_title','Schritt 5 – Überschrift','Willkommen zu Hause','input'],
+        ['step_5_text','Schritt 5 – Beschreibung','Ein neuer Lebensabschnitt beginnt – voller gemeinsamer Abenteuer, kleiner Glücksmomente und bedingungsloser Freundschaft.','textarea']
+      ]],
+      ['MEHR ALS NUR EIN HUND',[
+        ['more_title','Überschrift','Mehr als nur ein Hund','input'],
+        ['more_p1','Absatz 1','Ein Hund bringt Leben in unser Zuhause, Freude in unseren Alltag und Wärme in unsere Herzen.','textarea'],
+        ['more_p2','Absatz 2','Er begleitet uns an guten und schwierigen Tagen, schenkt uns Vertrauen und erinnert uns daran, wie wertvoll die kleinen Dinge im Leben sind.','textarea'],
+        ['more_p3','Absatz 3','Bei Herzheim glauben wir, dass die schönsten Geschichten oft mit vier kleinen Pfoten beginnen.','textarea'],
+        ['more_p4','Absatz 4','Denn wahre Freundschaft kennt keine Worte.','textarea']
+      ]],
+      ['HÄUFIG GESTELLTE FRAGEN',[
+        ['home_faq_title','Überschrift','Häufig gestellte Fragen','input'],
+        ['home_faq_intro','Einleitung','Hier finden Sie Antworten auf wichtige Fragen rund um Herzheim und den Weg zu Ihrem neuen Familienmitglied.','textarea'],
+        ['home_faq_q1','Frage 1','Welche Hunderassen kann ich bei Herzheim entdecken?','input'],
+        ['home_faq_a1','Antwort 1','Auf unserer Website finden Sie Informationen zu verschiedenen kleinen, mittelgroßen und großen Hunderassen. Die aktuelle Verfügbarkeit einzelner Welpen erfahren Sie auf den jeweiligen Seiten oder auf persönliche Anfrage.','textarea'],
+        ['home_faq_q2','Frage 2','Kann ich einen Welpen vor meiner Entscheidung kennenlernen?','input'],
+        ['home_faq_a2','Antwort 2','Ein persönliches Kennenlernen ist ein wichtiger Bestandteil einer verantwortungsvollen Entscheidung. Kontaktieren Sie uns, um die Möglichkeiten und den Ablauf zu besprechen.','textarea'],
+        ['home_faq_q3','Frage 3','Welche Unterlagen erhalte ich?','input'],
+        ['home_faq_a3','Antwort 3','Die verfügbaren Gesundheitsnachweise, Impfunterlagen, Herkunftsnachweise und weiteren Dokumente werden Ihnen für den jeweiligen Hund vor einer verbindlichen Entscheidung erläutert.','textarea'],
+        ['home_faq_q4','Frage 4','Kann ich einen Welpen reservieren?','input'],
+        ['home_faq_a4','Antwort 4','Die Möglichkeiten einer Reservierung sowie sämtliche Vertrags- und Zahlungsbedingungen werden vorab transparent mit Ihnen besprochen.','textarea'],
+        ['home_faq_q5','Frage 5','Was passiert, wenn ich noch keine Erfahrung mit Hunden habe?','input'],
+        ['home_faq_a5','Antwort 5','Auch als zukünftiger Ersthundebesitzer können Sie sich gerne an uns wenden. Wir helfen Ihnen dabei, die Bedürfnisse verschiedener Hunderassen besser zu verstehen und eine passende Entscheidung zu treffen.','textarea'],
+        ['home_faq_q6','Frage 6','Wo befindet sich Herzheim?','input'],
+        ['home_faq_a6','Antwort 6','Herzheim ist in Deutschland ansässig. Weitere Informationen zum jeweiligen Hund und zu den Möglichkeiten eines persönlichen Kennenlernens erhalten Sie auf Anfrage.','textarea']
+      ]],
+      ['ABSCHLIESSENDE EINLADUNG',[
+        ['closing_title','Überschrift','Vielleicht wartet Ihr neuer bester Freund schon auf Sie.','input'],
+        ['closing_p1','Absatz 1','Jede besondere Freundschaft beginnt mit einer ersten Begegnung.','textarea'],
+        ['closing_p2','Absatz 2','Entdecken Sie die Vielfalt unserer Hunderassen, lernen Sie Ihren möglichen zukünftigen Begleiter kennen und beginnen Sie ein neues Kapitel voller Liebe, Vertrauen und gemeinsamer Erinnerungen.','textarea'],
+        ['closing_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+      ]]
+    ];
+    const fields=groups.flatMap(group=>group[1]);
+
     const request=async(path,options={})=>{
       const headers={...(options.headers||{})};
       if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
@@ -768,25 +858,10 @@
       if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
       return data;
     };
-    const pageId=2;
-    if(!api){shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Startseite','Homepage-Verwaltung');return;}
 
-    function login(message=''){
-      shell(`<section class="editor-section" style="max-width:520px"><div class="section-heading"><div><span>ADMINISTRATOR</span><h2>Anmelden</h2></div></div><p>Bitte melden Sie sich an, um die Startseite zu bearbeiten.</p><form id="home-login" class="content-list"><label>Benutzername oder E-Mail<input name="identifier" required autocomplete="username" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label><label>Passwort<input name="password" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label><p id="home-login-error" role="alert" style="color:#b33">${esc(message)}</p><button class="save-button" type="submit">Anmelden</button></form></section>`,'Startseite','Homepage-Verwaltung');
-      document.querySelector('#home-login').addEventListener('submit',async event=>{
-        event.preventDefault();
-        const form=event.currentTarget,button=form.querySelector('button');
-        button.disabled=true;button.textContent='Anmeldung läuft …';
-        try{
-          const data=await request('/auth/login',{method:'POST',body:JSON.stringify(Object.fromEntries(new FormData(form)))});
-          if(!data.token)throw Error('Kein Anmeldetoken erhalten.');
-          localStorage.setItem(tokenKey,data.token);
-          await load();
-        }catch(error){
-          document.querySelector('#home-login-error').textContent=error.message;
-          button.disabled=false;button.textContent='Anmelden';
-        }
-      });
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Startseite','Homepage-Verwaltung');
+      return;
     }
 
     async function load(){
@@ -797,22 +872,45 @@
         ]);
         render(pageData.sections||pageData.page?.sections||[],slideData.slides||[]);
       }catch(error){
-        if(!localStorage.getItem(tokenKey)){location.replace('index.html?returnTo=home.html');return;}
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=home.html');
+          return;
+        }
         shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="home-retry">Erneut versuchen</button></section>`,'Startseite','Homepage-Verwaltung');
         document.querySelector('#home-retry').addEventListener('click',load);
       }
     }
 
     function render(sections,slides){
-      const sectionCards=sections.map(section=>`<section class="editor-section"><input type="hidden" name="id" value="${Number(section.id)}"><label class="content-field">Abschnittstitel<input name="section_title" value="${esc(section.section_title||'')}" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Inhalt<textarea name="content" rows="5" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(section.content||'')}</textarea></label><small>Schlüssel: ${esc(section.section_key||'')}</small></section>`).join('');
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const cards=groups.map(([heading,items])=>{
+        const controls=items.map(([name,label,defaultValue,type])=>{
+          const section=byKey.get(key(name));
+          const value=section?.content??defaultValue;
+          const control=type==='textarea'
+            ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+            : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+          return `<label class="content-field">${label}${control}</label>`;
+        }).join('');
+        return `<section class="editor-section"><div class="section-heading"><div><span>STARTSEITEN-INHALT</span><h2>${heading}</h2></div><p>${items.length} Felder</p></div><div class="content-list">${controls}</div></section>`;
+      }).join('');
+
       const slideRows=slides.map(slide=>`<tr><td style="padding:9px">${esc(slide.title||slide.alt_text||'Bild ohne Titel')}</td><td style="padding:9px">${esc(slide.status||'')}</td><td style="padding:9px"><button type="button" class="text-button" data-slide-delete="${Number(slide.id)}">Löschen</button></td></tr>`).join('');
-      const content=`<section class="editor-intro"><span>♥</span><div><strong>Startseite – Datenbankverwaltung</strong><p>Änderungen werden in der bestehenden Datenbank gespeichert.</p></div><button class="preview-link" id="home-logout" type="button">Abmelden</button></section>
-      <form id="home-sections"><section class="editor-section"><div class="section-heading"><div><span>INHALTE</span><h2>Homepage-Abschnitte</h2></div></div>${sectionCards||'<p class="empty">Noch keine Abschnitte angelegt.</p>'}<p id="section-message" role="status"></p><div class="save-bar"><span>Vorhandene Abschnitte speichern</span><button class="save-button" type="submit">Abschnitte speichern</button></div></section></form>
-      <form id="home-add-section"><section class="editor-section"><div class="section-heading"><div><span>NEUER INHALT</span><h2>Abschnitt hinzufügen</h2></div></div><div class="content-list"><label class="content-field">Schlüssel (z. B. welcome_text)<input name="section_key" required pattern="[a-z0-9_-]+" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Titel<input name="section_title" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Inhalt<textarea name="content" rows="4" style="display:block;width:100%;padding:10px;margin-top:7px"></textarea></label><label class="content-field">Sortierreihenfolge<input name="sort_order" type="number" value="0" required style="display:block;width:100%;padding:10px;margin-top:7px"></label></div><p id="add-section-message" role="status"></p><button class="save-button" type="submit">Abschnitt hinzufügen</button></section></form>
-      <section class="editor-section"><div class="section-heading"><div><span>BILDER</span><h2>Hero-Slider</h2></div><p>${slides.length} Einträge</p></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:9px">Titel / Alternativtext</th><th style="padding:9px">Status</th><th style="padding:9px">Aktion</th></tr></thead><tbody>${slideRows||'<tr><td colspan="3" class="empty">Noch keine Hero-Bilder gespeichert.</td></tr>'}</tbody></table></div></section>
-      <form id="home-add-slide"><section class="editor-section"><div class="section-heading"><div><span>NEUES BILD</span><h2>Hero-Bild hinzufügen</h2></div></div><div class="content-list"><label class="content-field">Bild vom Computer auswählen<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><div id="hero-image-preview" style="margin:12px 0"></div><label class="content-field">Alternativtext<input name="alt_text" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Titel<input name="title" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Beschreibung<textarea name="description" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px"></textarea></label><label class="content-field">Button-Text<input name="button_text" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Button-Link<input name="button_link" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Sortierreihenfolge<input name="sort_order" type="number" value="${slides.length}" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Status<select name="status" style="display:block;width:100%;padding:10px;margin-top:7px"><option value="active">Aktiv</option><option value="inactive">Inaktiv</option></select></label></div><p id="slide-message" role="status"></p><button class="save-button" type="submit">Hero-Bild speichern</button></section></form>`;
+
+      const content=`<section class="editor-intro"><span>♥</span><div><strong>Startseite – Datenbankverwaltung</strong><p>Bearbeiten Sie die Texte der Startseite. Änderungen werden zentral in der bestehenden Datenbank gespeichert.</p></div><button class="preview-link" id="home-logout" type="button">Abmelden</button></section>
+        <form id="home-sections">${cards}
+          <section class="editor-section"><p id="section-message" role="status"></p><div class="save-bar"><span>${fields.length} bearbeitbare Textfelder in ${groups.length} Bereichen</span><button class="save-button" type="submit">Alle Startseiten-Inhalte speichern</button></div></section>
+        </form>
+        <section class="editor-section"><div class="section-heading"><div><span>BILDER</span><h2>Hero-Slider</h2></div><p>${slides.length} Einträge</p></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:9px">Titel / Alternativtext</th><th style="padding:9px">Status</th><th style="padding:9px">Aktion</th></tr></thead><tbody>${slideRows||'<tr><td colspan="3" class="empty">Noch keine Hero-Bilder gespeichert.</td></tr>'}</tbody></table></div></section>
+        <form id="home-add-slide"><section class="editor-section"><div class="section-heading"><div><span>NEUES BILD</span><h2>Hero-Bild hinzufügen</h2></div></div><div class="content-list"><label class="content-field">Bild vom Computer auswählen<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><div id="hero-image-preview" style="margin:12px 0"></div><label class="content-field">Alternativtext<input name="alt_text" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Titel<input name="title" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Beschreibung<textarea name="description" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px"></textarea></label><label class="content-field">Button-Text<input name="button_text" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Button-Link<input name="button_link" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Sortierreihenfolge<input name="sort_order" type="number" value="${slides.length}" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Status<select name="status" style="display:block;width:100%;padding:10px;margin-top:7px"><option value="active">Aktiv</option><option value="inactive">Inaktiv</option></select></label></div><p id="slide-message" role="status"></p><button class="save-button" type="submit">Hero-Bild speichern</button></section></form>`;
+
       shell(content,'Startseite','Homepage-Inhalte und Hero-Slider direkt in der Datenbank verwalten.');
-      document.querySelector('#home-logout').addEventListener('click',()=>{localStorage.removeItem(tokenKey);location.replace('index.html');});
+
+      document.querySelector('#home-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+
       document.querySelector('#home-add-slide [name="image_file"]').addEventListener('change',event=>{
         const file=event.currentTarget.files[0];
         const preview=document.querySelector('#hero-image-preview');
@@ -820,29 +918,52 @@
         const imageUrl=URL.createObjectURL(file);
         preview.innerHTML=`<img src="${imageUrl}" alt="Bildvorschau" style="display:block;max-width:100%;max-height:240px;border-radius:8px;object-fit:contain">`;
       });
+
       document.querySelector('#home-sections').addEventListener('submit',async event=>{
         event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
         const status=document.querySelector('#section-message');
-        try{
-          const cards=[...event.currentTarget.querySelectorAll('.editor-section')];
-          for(const card of cards){
-            const id=card.querySelector('[name="id"]')?.value;
-            if(!id)continue;
-            await request(`/admin/pages/sections/${id}`,{method:'PUT',body:JSON.stringify({section_title:card.querySelector('[name="section_title"]').value,content:card.querySelector('[name="content"]').value})});
-          }
-          status.textContent='Abschnitte erfolgreich gespeichert.';
-        }catch(error){status.textContent=error.message;}
-      });
-      document.querySelector('#home-add-section').addEventListener('submit',async event=>{
-        event.preventDefault();const form=event.currentTarget,status=document.querySelector('#add-section-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
         try{
           const values=Object.fromEntries(new FormData(form));
-          await request(`/admin/pages/${pageId}/sections`,{method:'POST',body:JSON.stringify({...values,sort_order:Number(values.sort_order)})});
-          await load();
-        }catch(error){status.textContent=error.message;}
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={
+              section_title:label,
+              content:String(values[name]??'').trim(),
+              sort_order:200+i
+            };
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{
+                method:'PUT',
+                body:JSON.stringify(payload)
+              });
+            }else{
+              const created=await request(`/admin/pages/${pageId}/sections`,{
+                method:'POST',
+                body:JSON.stringify({...payload,section_key:key(name)})
+              });
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle Startseiten-Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Alle Startseiten-Inhalte speichern';
+        }
       });
+
       document.querySelector('#home-add-slide').addEventListener('submit',async event=>{
-        event.preventDefault();const form=event.currentTarget,status=document.querySelector('#slide-message');
+        event.preventDefault();
+        const form=event.currentTarget,status=document.querySelector('#slide-message');
+        const button=form.querySelector('button[type="submit"]');
+        button.disabled=true;
         try{
           const values=Object.fromEntries(new FormData(form));
           const imageFile=values.image_file;
@@ -856,17 +977,26 @@
           values.image_url=uploaded.media.file_path;
           await request('/admin/hero-slides',{method:'POST',body:JSON.stringify({...values,sort_order:Number(values.sort_order)})});
           await load();
-        }catch(error){status.textContent=error.message;}
+        }catch(error){
+          status.textContent=error.message;
+        }finally{
+          button.disabled=false;
+        }
       });
+
       document.querySelectorAll('[data-slide-delete]').forEach(button=>button.addEventListener('click',async()=>{
         if(!confirm('Dieses Hero-Bild wirklich löschen?'))return;
-        try{await request(`/admin/hero-slides/${button.dataset.slideDelete}`,{method:'DELETE'});await load();}
-        catch(error){alert(error.message);}
+        try{
+          await request(`/admin/hero-slides/${button.dataset.slideDelete}`,{method:'DELETE'});
+          await load();
+        }catch(error){
+          alert(error.message);
+        }
       }));
     }
+
     await load();
   }
-
 
   async function contactManager(){
     const api=window.HerzheimAPI?.baseUrl;
