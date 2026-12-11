@@ -81,7 +81,7 @@
             <input name="smtp_port" type="number" min="1" max="65535" required value="${escapeHtml(settings.smtp_port ?? '465')}">
           </label>
           <label>SMTP-Benutzername
-            <input name="smtp_username" type="email" required value="${escapeHtml(settings.smtp_username || 'info@herzhiem.de')}">
+            <input name="smtp_username" type="email" required value="${escapeHtml(settings.smtp_username || 'kontakt@herzhiem.de')}">
           </label>
           <label>SMTP-Passwort
             <input name="smtp_password" type="password" autocomplete="new-password"
@@ -96,7 +96,7 @@
             </select>
           </label>
           <label>Absender-E-Mail
-            <input name="sender_email" type="email" required value="${escapeHtml(settings.sender_email || 'info@herzhiem.de')}">
+            <input name="sender_email" type="email" required value="${escapeHtml(settings.sender_email || 'kontakt@herzhiem.de')}">
           </label>
           <label>Absendername
             <input name="sender_name" required value="${escapeHtml(settings.sender_name || 'Herzheim')}">
@@ -114,7 +114,7 @@
         <p>Speichere zuerst die SMTP-Einstellungen und sende danach eine Testnachricht.</p>
         <form id="email-test-form" class="blog-form">
           <label>Empfänger
-            <input name="recipient" type="email" required placeholder="name@example.com">
+            <input name="recipient" type="email" required value="kontakt@herzhiem.de" placeholder="kontakt@herzhiem.de">
           </label>
           <button class="save-button" type="submit">Test-E-Mail senden</button>
           <p id="test-status" role="status" aria-live="polite"></p>

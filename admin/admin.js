@@ -718,7 +718,7 @@
       return;
     }
 
-    shell(`<form id="settings-form"><section class="editor-section"><div class="section-heading"><div><span>GRUNDEINSTELLUNGEN</span><h2>Website-Einstellungen</h2></div></div><div class="settings-grid"><label>Website-Name<input name="siteName" value="${esc(localSettings.siteName||'Herzheim')}"></label><label>Kontakt-E-Mail<input name="email" type="email" value="${esc(localSettings.email||'kontakt@herzheim.de')}"></label><label>WhatsApp-Nummer<input name="whatsapp" value="${esc(localSettings.whatsapp||'49XXXXXXXXXX')}"></label><label class="wide">Ankündigungsleiste – nur Startseite<textarea name="announcement" rows="3">${esc(announcement)}</textarea></label></div></section><div class="save-bar"><span id="save-status">Die Ankündigungsleiste erscheint ausschließlich auf der Startseite.</span><button class="save-button" type="submit">Einstellungen speichern</button></div></form>`,'Website-Einstellungen','Bearbeiten Sie die Ankündigungsleiste der Startseite und Ihre lokalen Grundeinstellungen.');
+    shell(`<form id="settings-form"><section class="editor-section"><div class="section-heading"><div><span>GRUNDEINSTELLUNGEN</span><h2>Website-Einstellungen</h2></div></div><div class="settings-grid"><label>Website-Name<input name="siteName" value="${esc(localSettings.siteName||'Herzheim')}"></label><label>Kontakt-E-Mail<input name="email" type="email" value="${esc(localSettings.email||'kontakt@herzhiem.de')}"></label><label>WhatsApp-Nummer<input name="whatsapp" value="${esc(localSettings.whatsapp||'49XXXXXXXXXX')}"></label><label class="wide">Ankündigungsleiste – nur Startseite<textarea name="announcement" rows="3">${esc(announcement)}</textarea></label></div></section><div class="save-bar"><span id="save-status">Die Ankündigungsleiste erscheint ausschließlich auf der Startseite.</span><button class="save-button" type="submit">Einstellungen speichern</button></div></form>`,'Website-Einstellungen','Bearbeiten Sie die Ankündigungsleiste der Startseite und Ihre lokalen Grundeinstellungen.');
 
     document.querySelector('#settings-form').addEventListener('submit',async event=>{
       event.preventDefault();
@@ -1010,7 +1010,7 @@
       ['intro_3','Einleitung – Absatz 3','Ganz gleich, welche Fragen Sie beschäftigen – wir freuen uns darauf, von Ihnen zu hören und Sie auf diesem besonderen Weg persönlich zu begleiten.','textarea'],
       ['contact_heading','Kleine Überschrift Kontaktdaten','So erreichen Sie uns','input'],
       ['contact_card_title','Überschrift Kontaktkarte','Wir sind gerne für Sie da','input'],
-      ['email','E-Mail-Adresse','kontakt@herzheim.de','input'],
+      ['email','E-Mail-Adresse','kontakt@herzhiem.de','input'],
       ['phone','Telefonnummer','[Telefonnummer einfügen]','input'],
       ['location','Standort','Deutschland','input'],
       ['whatsapp_heading','WhatsApp-Überschrift','Lieber direkt über WhatsApp?','input'],
