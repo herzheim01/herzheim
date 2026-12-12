@@ -91,14 +91,6 @@ const form=document.querySelector('form');if(form&&page==='contact.html'){form.a
         }
       });
 
-      const email=String(contact.email||'').trim();
-      if(email && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
-        document.querySelectorAll('#contact-email-link,#contact-email-footer').forEach(link=>{
-          link.href='mailto:'+email;
-          link.textContent=email;
-        });
-      }
-
       const phone=String(contact.phone||'').trim();
       const phoneValue=document.querySelector('#contact-phone-value');
       if(phoneValue && phone)phoneValue.textContent=phone;

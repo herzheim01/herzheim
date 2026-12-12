@@ -718,7 +718,7 @@
       return;
     }
 
-    shell(`<form id="settings-form"><section class="editor-section"><div class="section-heading"><div><span>GRUNDEINSTELLUNGEN</span><h2>Website-Einstellungen</h2></div></div><div class="settings-grid"><label>Website-Name<input name="siteName" value="${esc(localSettings.siteName||'Herzheim')}"></label><label>Kontakt-E-Mail<input name="email" type="email" value="${esc(localSettings.email||'kontakt@herzhiem.de')}"></label><label>WhatsApp-Nummer<input name="whatsapp" value="${esc(localSettings.whatsapp||'49XXXXXXXXXX')}"></label><label class="wide">Ankündigungsleiste – nur Startseite<textarea name="announcement" rows="3">${esc(announcement)}</textarea></label></div></section><div class="save-bar"><span id="save-status">Die Ankündigungsleiste erscheint ausschließlich auf der Startseite.</span><button class="save-button" type="submit">Einstellungen speichern</button></div></form>`,'Website-Einstellungen','Bearbeiten Sie die Ankündigungsleiste der Startseite und Ihre lokalen Grundeinstellungen.');
+    shell(`<form id="settings-form"><section class="editor-section"><div class="section-heading"><div><span>GRUNDEINSTELLUNGEN</span><h2>Website-Einstellungen</h2></div></div><div class="settings-grid"><label>Website-Name<input name="siteName" value="${esc(localSettings.siteName||'Herzheim')}"></label><label>Kontakt-E-Mail<input name="email" type="email" value="${esc(localSettings.email||'kontakt@herzhiem.de')}"></label><label>WhatsApp-Nummer<input name="whatsapp" value="${esc(localSettings.whatsapp||'4915786971847')}"></label><label class="wide">Ankündigungsleiste – nur Startseite<textarea name="announcement" rows="3">${esc(announcement)}</textarea></label></div></section><div class="save-bar"><span id="save-status">Die Ankündigungsleiste erscheint ausschließlich auf der Startseite.</span><button class="save-button" type="submit">Einstellungen speichern</button></div></form>`,'Website-Einstellungen','Bearbeiten Sie die Ankündigungsleiste der Startseite und Ihre lokalen Grundeinstellungen.');
 
     document.querySelector('#settings-form').addEventListener('submit',async event=>{
       event.preventDefault();
@@ -1016,7 +1016,7 @@
       ['whatsapp_heading','WhatsApp-Überschrift','Lieber direkt über WhatsApp?','input'],
       ['whatsapp_text','WhatsApp-Beschreibung','Sie können uns auch bequem über WhatsApp kontaktieren. Wir freuen uns auf Ihre Nachricht und beantworten gerne Ihre Fragen.','textarea'],
       ['whatsapp_button','WhatsApp-Schaltfläche','Über WhatsApp kontaktieren','input'],
-      ['whatsapp_url','WhatsApp-Link (z. B. https://wa.me/491701234567)','https://wa.me/49XXXXXXXXXX','input'],
+      ['whatsapp_url','WhatsApp-Link (z. B. https://wa.me/491701234567)','https://wa.me/4915786971847','input'],
       ['form_eyebrow','Kontaktformular – kleine Überschrift','Schreiben Sie uns','input'],
       ['form_heading','Kontaktformular – Überschrift','Wir freuen uns auf Ihre Nachricht','input'],
       ['form_intro','Kontaktformular – Beschreibung','Teilen Sie uns Ihre Wünsche, Fragen und Vorstellungen mit. Wir werden uns so bald wie möglich persönlich bei Ihnen melden.','textarea'],

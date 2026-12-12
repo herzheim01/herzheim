@@ -81,7 +81,6 @@ if(form){
     }
   });
 }
-document.querySelectorAll('a[href^="https://wa.me/49XXXXXXXXXX"]').forEach(a=>a.addEventListener('click',e=>{e.preventDefault();alert('Bitte tragen Sie Ihre WhatsApp-Nummer im internationalen Format in den href-Link ein, bevor Sie die Website veröffentlichen.')}));
 const puppyFilters=document.querySelectorAll('.filter-chip');if(puppyFilters.length){const puppyCards=document.querySelectorAll('.puppy-card');puppyFilters.forEach(button=>button.addEventListener('click',()=>{puppyFilters.forEach(b=>b.classList.remove('active'));button.classList.add('active');const filter=button.dataset.filter;puppyCards.forEach(card=>{card.hidden=filter!=='all'&&card.dataset.puppyBreed!==filter})}))}
 
 
