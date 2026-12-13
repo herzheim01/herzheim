@@ -8,6 +8,7 @@
     {file:'available-breeds.html',label:'Available Breeds',icon:'♧',admin:'breeds.html',note:'Rassefinder, Einleitung und Katalog'},
     {file:'testimonials.html',label:'Erfahrungen',icon:'☆',admin:'experiences.html',note:'Kundenstimmen und Feedback-Bereich'},
     {file:'services.html',label:'Unser Ablauf',icon:'→',admin:'process.html',note:'Ablauf, Schritte und Vorbereitung'},
+    {file:'health-responsibility.html',label:'Gesundheit & Verantwortung',icon:'✚',admin:'health.html',note:'Gesundheit, Wohlbefinden und verantwortungsvolle Entscheidungen'},
     {file:'faq.html',label:'Häufige Fragen',icon:'?',admin:'faq.html',note:'Fragen und Antworten'},
     {file:'contact.html',label:'Kontakt',icon:'✉',admin:'contact.html',note:'Kontakttexte und Kontaktbilder'},
     {file:'privacy-policy.html',label:'Datenschutz',icon:'◌',admin:'privacy.html',note:'Datenschutzhinweise und Rechtstexte'}
@@ -1425,5 +1426,195 @@
     await load();
   }
 
-  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current?.file==='faq.html') faqManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
+
+  async function healthManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const groups=[
+      ['HERO-BEREICH',[
+        ['hero_title','Hauptüberschrift','Gesundheit & Verantwortung','input'],
+        ['hero_subtitle','Unterüberschrift','Weil jedes kleine Leben zählt','input'],
+        ['hero_intro_1','Einleitung 1','Bei Herzheim glauben wir, dass jeder Welpe einen gesunden Start ins Leben, ein liebevolles Umfeld und eine Familie verdient, die ihn ein Leben lang umsorgt und liebt.','textarea'],
+        ['hero_intro_2','Einleitung 2','Einen Welpen in sein Zuhause aufzunehmen, ist ein wunderschönes Erlebnis, das jedoch auch mit Verantwortung verbunden ist. Diese Verantwortung beginnt lange bevor Ihr Welpe bei Ihnen einzieht.','textarea']
+      ]],
+      ['GESUNDHEIT STEHT AN ERSTER STELLE',[
+        ['health_heading','Überschrift','Gesundheit steht an erster Stelle','input'],
+        ['health_p1','Absatz 1','Die Gesundheit und das Wohlbefinden eines Welpen sollten immer Vorrang vor Aussehen, Farbe oder Größe haben.','textarea'],
+        ['health_p2','Absatz 2','Wir legen großen Wert auf die Bedeutung tierärztlicher Untersuchungen, altersgerechter Impfungen, Entwurmungen und einer nachvollziehbaren Gesundheitsdokumentation.','textarea'],
+        ['health_p3','Absatz 3','Bevor Sie Ihren Welpen in Ihrem Zuhause willkommen heißen, sollten Sie die Möglichkeit haben, seine individuellen Gesundheitsunterlagen einzusehen und alle Fragen zu seiner Pflege und Entwicklung zu klären.','textarea']
+      ]],
+      ['EIN LIEBEVOLLER START INS LEBEN',[
+        ['start_heading','Überschrift','Ein liebevoller Start ins Leben','input'],
+        ['start_p1','Absatz 1','Die ersten Lebenswochen eines Welpen sind entscheidend für seine weitere Entwicklung.','textarea'],
+        ['start_p2','Absatz 2','Liebevoller Kontakt zu Menschen, artgerechte Ernährung, eine saubere Umgebung, ausreichend Ruhe und frühzeitige Sozialisierung schaffen die Grundlage für einen selbstbewussten und glücklichen Begleiter.','textarea'],
+        ['start_p3','Absatz 3','Jeder Welpe verdient Geduld, Aufmerksamkeit und Geborgenheit, während er die Welt um sich herum entdeckt.','textarea']
+      ]],
+      ['VERANTWORTUNGSVOLLE HUNDEZUCHT',[
+        ['breeding_heading','Überschrift','Verantwortungsvolle Hundezucht','input'],
+        ['breeding_p1','Absatz 1','Wir glauben, dass verantwortungsvolle Hundezucht mit dem Respekt vor der Gesundheit und dem Wohlbefinden der Welpen und ihrer Elterntiere beginnt.','textarea'],
+        ['breeding_p2','Absatz 2','Gesundheit, Charakter und Lebensqualität sollten stets wichtiger sein als das äußere Erscheinungsbild. Informationen zur Gesundheit der Elterntiere sowie rassetypische Gesundheitsaspekte gehören zu einer verantwortungsvollen Kaufentscheidung.','textarea']
+      ]],
+      ['DAS RICHTIGE ZUHAUSE FINDEN',[
+        ['home_heading','Überschrift','Das richtige Zuhause finden','input'],
+        ['home_p1','Absatz 1','Für uns geht es nicht einfach darum, einen Welpen zu vermitteln. Es geht darum, die richtige Familie für ihn zu finden.','textarea'],
+        ['home_p2','Absatz 2','Deshalb interessieren wir uns für Ihren Lebensstil, Ihre Erfahrungen mit Hunden und Ihre persönlichen Vorstellungen.','textarea'],
+        ['home_p3','Absatz 3','Wir möchten, dass jede zukünftige Familie die Bedürfnisse ihrer gewählten Hunderasse versteht und sich der Verantwortung bewusst ist, die ein neues Familienmitglied mit sich bringt.','textarea']
+      ]],
+      ['EHRLICHKEIT UND TRANSPARENZ',[
+        ['transparency_heading','Überschrift','Ehrlichkeit und Transparenz','input'],
+        ['transparency_p1','Absatz 1','Vertrauen beginnt mit ehrlicher Kommunikation.','textarea'],
+        ['transparency_p2','Absatz 2','Wir ermutigen Sie, Fragen zu stellen, sich über Ihren Wunschwelpen zu informieren, relevante Gesundheitsunterlagen einzusehen und einen persönlichen Kennenlerntermin zu vereinbaren.','textarea'],
+        ['transparency_p3','Absatz 3','Die Entscheidung für einen Welpen sollte ein freudiges Erlebnis sein, begleitet von Vertrauen, Sicherheit und einem guten Gefühl.','textarea']
+      ]],
+      ['ABSCHLUSS UND KONTAKTAUFRUF',[
+        ['cta_heading','Abschlussüberschrift','Eine Verantwortung fürs Leben','input'],
+        ['cta_p1','Abschlusstext 1','Ein Welpe mag nur ein Teil Ihrer Welt sein, doch für diesen Welpen werden Sie seine ganze Welt sein.','textarea'],
+        ['cta_p2','Abschlusstext 2','Die Liebe, Fürsorge und Aufmerksamkeit, die Sie ihm schenken, werden sein Leben über viele Jahre hinweg prägen.','textarea'],
+        ['cta_p3','Abschlusstext 3','Bei Herzheim glauben wir, dass jede wundervolle Freundschaft einen verantwortungsvollen Anfang verdient.','textarea'],
+        ['cta_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+      ]]
+    ];
+    const fields=groups.flatMap(group=>group[1]);
+    const key=name=>`health-responsibility.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Gesundheit & Verantwortung','Gesundheit und Verantwortung verwalten.');
+      return;
+    }
+
+    async function load(){
+      if(!localStorage.getItem(tokenKey)){
+        location.replace('index.html?returnTo=health.html');
+        return;
+      }
+      try{
+        const listing=await request('/admin/pages?search=health-responsibility&page=1&limit=100');
+        const page=(listing.pages||[]).find(item=>String(item.slug||'').toLowerCase()==='health-responsibility');
+        if(!page){
+          shell(`<section class="editor-section">
+            <h2>Seite noch nicht in der Datenbank vorhanden</h2>
+            <p>Die öffentliche Seite ist bereits im Frontend vorhanden. Klicken Sie erst dann auf die Schaltfläche, wenn Sie den Datenbankeintrag für den Editor anlegen möchten.</p>
+            <p id="health-create-status" role="status"></p>
+            <button class="save-button" id="health-create-page" type="button">Seite jetzt erstellen</button>
+          </section>`,'Gesundheit & Verantwortung','Gesundheit und Verantwortung verwalten.');
+          document.querySelector('#health-create-page').addEventListener('click',createPage);
+          return;
+        }
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=health.html');
+          return;
+        }
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="health-retry" type="button">Erneut versuchen</button></section>`,'Gesundheit & Verantwortung','Gesundheit und Verantwortung verwalten.');
+        document.querySelector('#health-retry').addEventListener('click',load);
+      }
+    }
+
+    async function createPage(){
+      const button=document.querySelector('#health-create-page');
+      const status=document.querySelector('#health-create-status');
+      button.disabled=true;
+      button.textContent='Seite wird erstellt …';
+      try{
+        const created=await request('/admin/pages',{
+          method:'POST',
+          body:JSON.stringify({
+            title:'Gesundheit & Verantwortung',
+            slug:'health-responsibility',
+            meta_description:'Informationen zu Welpengesundheit, verantwortungsvoller Hundezucht und einem liebevollen Start ins neue Zuhause.',
+            status:'published',
+            sort_order:6
+          })
+        });
+        const page=created.page;
+        if(!page?.id)throw Error('Die Seite wurde angelegt, aber die Seiten-ID konnte nicht gelesen werden.');
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        status.textContent='Erstellen fehlgeschlagen: '+error.message;
+        button.disabled=false;
+        button.textContent='Erneut versuchen';
+      }
+    }
+
+    function render(page,sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const cards=groups.map(([heading,items])=>{
+        const controls=items.map(([name,label,defaultValue,type])=>{
+          const section=byKey.get(key(name));
+          const value=section?.content??defaultValue;
+          const control=type==='textarea'
+            ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+            : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+          return `<label class="content-field">${label}${control}</label>`;
+        }).join('');
+        return `<section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>${heading}</h2></div><p>${items.length} Felder</p></div><div class="content-list">${controls}</div></section>`;
+      }).join('');
+
+      const content=`<section class="editor-intro"><span>✚</span><div><strong>Gesundheit & Verantwortung – Datenbankverwaltung</strong><p>Bearbeiten Sie die Inhalte der öffentlichen Seite. Änderungen werden zentral gespeichert.</p></div><button class="preview-link" id="health-logout" type="button">Abmelden</button></section>
+        <form id="health-sections">${cards}
+          <section class="editor-section"><p id="health-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'Gesundheit & Verantwortung')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section>
+        </form>`;
+      shell(content,'Gesundheit & Verantwortung','Texte und Inhalte der Gesundheitsseite bearbeiten.');
+
+      document.querySelector('#health-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+
+      document.querySelector('#health-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#health-save-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={
+              section_title:label,
+              content:String(values[name]??'').trim(),
+              sort_order:200+i
+            };
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${page.id}/sections`,{
+                method:'POST',
+                body:JSON.stringify({...payload,section_key:key(name)})
+              });
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Änderungen speichern';
+        }
+      });
+    }
+
+    await load();
+  }
+
+  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current?.file==='faq.html') faqManager(); else if(current?.file==='health-responsibility.html') healthManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
 })();
