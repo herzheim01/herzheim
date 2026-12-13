@@ -9,6 +9,7 @@
     {file:'testimonials.html',label:'Erfahrungen',icon:'☆',admin:'experiences.html',note:'Kundenstimmen und Feedback-Bereich'},
     {file:'services.html',label:'Unser Ablauf',icon:'→',admin:'process.html',note:'Ablauf, Schritte und Vorbereitung'},
     {file:'health-responsibility.html',label:'Gesundheit & Verantwortung',icon:'✚',admin:'health.html',note:'Gesundheit, Wohlbefinden und verantwortungsvolle Entscheidungen'},
+    {file:'collection-delivery.html',label:'Abholung & Lieferung',icon:'↗',admin:'collection-delivery.html',note:'Persönliche Abholung und Lieferung Ihres Welpen'},
     {file:'faq.html',label:'Häufige Fragen',icon:'?',admin:'faq.html',note:'Fragen und Antworten'},
     {file:'contact.html',label:'Kontakt',icon:'✉',admin:'contact.html',note:'Kontakttexte und Kontaktbilder'},
     {file:'privacy-policy.html',label:'Datenschutz',icon:'◌',admin:'privacy.html',note:'Datenschutzhinweise und Rechtstexte'}
@@ -1616,5 +1617,192 @@
     await load();
   }
 
-  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current?.file==='faq.html') faqManager(); else if(current?.file==='health-responsibility.html') healthManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
+
+  async function collectionDeliveryManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const groups=[
+      ['DER SCHÖNSTE WEG FÜHRT NACH HAUSE',[
+        ['hero_title','Hauptüberschrift','Der schönste Weg führt nach Hause','input'],
+        ['hero_intro_1','Einleitung 1','Der Tag, an dem Ihr Welpe bei Ihnen einzieht, ist der Beginn einer ganz besonderen Freundschaft. Ein Moment voller Vorfreude, Glück und unvergesslicher Emotionen.','textarea'],
+        ['hero_intro_2','Einleitung 2','Bei Herzheim möchten wir diesen besonderen Moment für Sie und Ihren neuen vierbeinigen Begleiter so angenehm wie möglich gestalten.','textarea']
+      ]],
+      ['PERSÖNLICHE ABHOLUNG',[
+        ['pickup_heading','Überschrift','Persönliche Abholung','input'],
+        ['pickup_p1','Absatz 1','Sie möchten Ihren Welpen persönlich abholen?','textarea'],
+        ['pickup_p2','Absatz 2','Gerne vereinbaren wir mit Ihnen einen passenden Termin. Bei der persönlichen Übergabe haben Sie die Möglichkeit, offene Fragen zu klären, die vereinbarten Unterlagen entgegenzunehmen und sich über die ersten Tage mit Ihrem neuen Familienmitglied zu informieren.','textarea']
+      ]],
+      ['LIEFERUNG INNERHALB DEUTSCHLANDS',[
+        ['delivery_heading','Überschrift','Lieferung innerhalb Deutschlands','input'],
+        ['delivery_p1','Absatz 1','Nicht jede Familie hat die Möglichkeit, eine längere Reise zur Abholung ihres Welpen zu unternehmen.','textarea'],
+        ['delivery_p2','Absatz 2','Deshalb können Sie uns gerne auf eine mögliche Lieferung innerhalb Deutschlands ansprechen.','textarea'],
+        ['delivery_p3','Absatz 3','Dabei stehen das Wohlbefinden, die Sicherheit und der Komfort Ihres Welpen an erster Stelle. Die Transportmöglichkeiten, Lieferkosten und der Übergabetermin werden vorab mit Ihnen abgestimmt.','textarea']
+      ]],
+      ['DAS WOHL IHRES WELPEN STEHT IM MITTELPUNKT',[
+        ['welfare_heading','Überschrift','Das Wohl Ihres Welpen steht im Mittelpunkt','input'],
+        ['welfare_p1','Absatz 1','Eine Reise in ein neues Zuhause ist für einen kleinen Welpen ein großes Erlebnis.','textarea'],
+        ['welfare_p2','Absatz 2','Deshalb sind eine geeignete Transportumgebung, ausreichend Ruhe, angemessene Versorgung und ein möglichst stressarmer Transport besonders wichtig.','textarea'],
+        ['welfare_p3','Absatz 3','Eine Übergabe erfolgt erst, wenn das Alter, der Gesundheitszustand und die Entwicklung des Welpen dies erlauben.','textarea']
+      ]],
+      ['BEREITEN SIE IHREM WELPEN EIN LIEBEVOLLES ZUHAUSE VOR',[
+        ['preparation_heading','Überschrift','Bereiten Sie Ihrem Welpen ein liebevolles Zuhause vor','input'],
+        ['preparation_intro','Einleitung','Damit sich Ihr neues Familienmitglied von Anfang an wohlfühlt, empfehlen wir Ihnen, einige Dinge vorzubereiten:','textarea'],
+        ['preparation_item_1','Checklistenpunkt 1','Einen gemütlichen Schlafplatz','input'],
+        ['preparation_item_2','Checklistenpunkt 2','Geeignete Futter- und Wassernäpfe','input'],
+        ['preparation_item_3','Checklistenpunkt 3','Altersgerechtes Welpenfutter','input'],
+        ['preparation_item_4','Checklistenpunkt 4','Ein passendes Geschirr und eine Leine','input'],
+        ['preparation_item_5','Checklistenpunkt 5','Geeignetes Welpenspielzeug','input'],
+        ['preparation_item_6','Checklistenpunkt 6','Eine sichere und ruhige Umgebung','input'],
+        ['preparation_closing','Abschlusstext','Doch das Wichtigste, was Ihr Welpe braucht, sind Ihre Zeit, Ihre Geduld und Ihre Liebe.','textarea']
+      ]],
+      ['BALD BEGINNT IHRE GEMEINSAME GESCHICHTE',[
+        ['closing_heading','Überschrift','Bald beginnt Ihre gemeinsame Geschichte','input'],
+        ['closing_p1','Absatz 1','Die schönsten Erinnerungen beginnen manchmal mit vier kleinen Pfoten, die zum ersten Mal Ihr Zuhause betreten.','textarea'],
+        ['closing_p2','Absatz 2','Wir freuen uns darauf, Sie auf diesem besonderen Weg zu begleiten.','textarea'],
+        ['closing_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+      ]]
+    ];
+    const fields=groups.flatMap(group=>group[1]);
+    const key=name=>`collection-delivery.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Abholung & Lieferung','Inhalte der Abholungs- und Lieferseite verwalten.');
+      return;
+    }
+
+    async function load(){
+      if(!localStorage.getItem(tokenKey)){
+        location.replace('index.html?returnTo=collection-delivery.html');
+        return;
+      }
+      try{
+        const listing=await request('/admin/pages?search=collection-delivery&page=1&limit=100');
+        const page=(listing.pages||[]).find(item=>String(item.slug||'').toLowerCase()==='collection-delivery');
+        if(!page){
+          shell(`<section class="editor-section">
+            <h2>Seite noch nicht in der Datenbank vorhanden</h2>
+            <p>Die öffentliche Seite ist bereits im Frontend vorhanden. Erstellen Sie jetzt den Datenbankeintrag, um die Inhalte anschließend bearbeiten zu können.</p>
+            <p id="collection-create-status" role="status"></p>
+            <button class="save-button" id="collection-create-page" type="button">Seite jetzt erstellen</button>
+          </section>`,'Abholung & Lieferung','Inhalte der Abholungs- und Lieferseite verwalten.');
+          document.querySelector('#collection-create-page').addEventListener('click',createPage);
+          return;
+        }
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=collection-delivery.html');
+          return;
+        }
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="collection-retry" type="button">Erneut versuchen</button></section>`,'Abholung & Lieferung','Inhalte der Abholungs- und Lieferseite verwalten.');
+        document.querySelector('#collection-retry').addEventListener('click',load);
+      }
+    }
+
+    async function createPage(){
+      const button=document.querySelector('#collection-create-page');
+      const status=document.querySelector('#collection-create-status');
+      button.disabled=true;
+      button.textContent='Seite wird erstellt …';
+      try{
+        const created=await request('/admin/pages',{
+          method:'POST',
+          body:JSON.stringify({
+            title:'Abholung & Lieferung',
+            slug:'collection-delivery',
+            meta_description:'Informationen zur persönlichen Abholung und möglichen Lieferung Ihres Welpen sowie zur Vorbereitung auf den Einzug.',
+            status:'published',
+            sort_order:7
+          })
+        });
+        const page=created.page;
+        if(!page?.id)throw Error('Die Seite wurde angelegt, aber die Seiten-ID konnte nicht gelesen werden.');
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        status.textContent='Erstellen fehlgeschlagen: '+error.message;
+        button.disabled=false;
+        button.textContent='Erneut versuchen';
+      }
+    }
+
+    function render(page,sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const cards=groups.map(([heading,items])=>{
+        const controls=items.map(([name,label,defaultValue,type])=>{
+          const section=byKey.get(key(name));
+          const value=section?.content??defaultValue;
+          const control=type==='textarea'
+            ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+            : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+          return `<label class="content-field">${label}${control}</label>`;
+        }).join('');
+        return `<section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>${heading}</h2></div><p>${items.length} Felder</p></div><div class="content-list">${controls}</div></section>`;
+      }).join('');
+
+      const content=`<section class="editor-intro"><span>↗</span><div><strong>Abholung & Lieferung – Datenbankverwaltung</strong><p>Bearbeiten Sie die Inhalte der öffentlichen Seite. Änderungen werden zentral gespeichert.</p></div><button class="preview-link" id="collection-logout" type="button">Abmelden</button></section>
+        <form id="collection-sections">${cards}
+          <section class="editor-section"><p id="collection-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'Abholung & Lieferung')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section>
+        </form>`;
+      shell(content,'Abholung & Lieferung','Texte und Inhalte der Abholungs- und Lieferseite bearbeiten.');
+
+      document.querySelector('#collection-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+
+      document.querySelector('#collection-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#collection-save-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={
+              section_title:label,
+              content:String(values[name]??'').trim(),
+              sort_order:200+i
+            };
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${page.id}/sections`,{
+                method:'POST',
+                body:JSON.stringify({...payload,section_key:key(name)})
+              });
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Änderungen speichern';
+        }
+      });
+    }
+
+    await load();
+  }
+
+  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current?.file==='faq.html') faqManager(); else if(current?.file==='health-responsibility.html') healthManager(); else if(current?.file==='collection-delivery.html') collectionDeliveryManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
 })();
