@@ -196,10 +196,12 @@ const form=document.querySelector('form');if(form&&page==='contact.html'){form.a
 
     const testimonials=value(4).testimonials||[];
     const reviewWrap=document.querySelector('#public-testimonials');
+    const approvedSection=document.querySelector('#approved-testimonials-section');
 
     if(page==='testimonials.html'&&reviewWrap){
-      if(results[4].status==='fulfilled'){
-        reviewWrap.innerHTML=testimonials.length?testimonials.map(t=>`
+      if(results[4].status==='fulfilled'&&testimonials.length){
+        if(approvedSection)approvedSection.hidden=false;
+        reviewWrap.innerHTML=testimonials.map(t=>`
           <article class="testimonial-card">
             <div class="eyebrow">Freigegebene Kundenstimme</div>
             <blockquote>„${safe(t.quote)}“</blockquote>
@@ -207,9 +209,10 @@ const form=document.querySelector('form');if(form&&page==='contact.html'){form.a
               <span>${safe((t.author||'K').charAt(0))}</span>
               <div><strong>${safe(t.author||'Kunde')}</strong><small>${safe(t.review_date||'Kundenstimme')}</small></div>
             </div>
-          </article>`).join(''):'<p class="empty">Aktuell sind noch keine Kundenstimmen zur Veröffentlichung freigegeben.</p>';
+          </article>`).join('');
       }else{
-        reviewWrap.innerHTML='<p class="empty">Kundenstimmen können momentan nicht geladen werden. Bitte versuchen Sie es später erneut.</p>';
+        if(approvedSection)approvedSection.hidden=true;
+        reviewWrap.innerHTML='';
       }
     }
 

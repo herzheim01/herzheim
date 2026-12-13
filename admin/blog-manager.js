@@ -38,7 +38,7 @@
             <a class="side-link" href="home.html"><span>⌂</span>Startseite</a>
             <a class="side-link" href="about.html"><span>♡</span>Über uns</a>
             <a class="side-link" href="breeds.html"><span>♧</span>Available Breeds</a>
-            <a class="side-link" href="experiences.html"><span>☆</span>Erfahrungen</a>
+            <a class="side-link" href="experiences.html"><span>☆</span>Kundenstimmen</a>
             <a class="side-link" href="process.html"><span>→</span>Unser Ablauf</a>
             <a class="side-link" href="contact.html"><span>✉</span>Kontakt</a>
             <a class="side-link" href="privacy.html"><span>◌</span>Datenschutz</a>

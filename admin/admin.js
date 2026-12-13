@@ -6,10 +6,11 @@
     {file:'index.html',label:'Startseite',icon:'⌂',admin:'home.html',note:'Hero, Einleitung, Rassen und Handlungsaufrufe'},
     {file:'about-us.html',label:'Über uns',icon:'♡',admin:'about.html',note:'Geschichte, Werte und Vorstellung'},
     {file:'available-breeds.html',label:'Available Breeds',icon:'♧',admin:'breeds.html',note:'Rassefinder, Einleitung und Katalog'},
-    {file:'testimonials.html',label:'Erfahrungen',icon:'☆',admin:'experiences.html',note:'Kundenstimmen und Feedback-Bereich'},
+    {file:'testimonials.html',label:'Kundenstimmen',icon:'☆',admin:'experiences.html',note:'Kundenstimmen und Feedback-Bereich'},
     {file:'services.html',label:'Unser Ablauf',icon:'→',admin:'process.html',note:'Ablauf, Schritte und Vorbereitung'},
     {file:'health-responsibility.html',label:'Gesundheit & Verantwortung',icon:'✚',admin:'health.html',note:'Gesundheit, Wohlbefinden und verantwortungsvolle Entscheidungen'},
     {file:'collection-delivery.html',label:'Abholung & Lieferung',icon:'↗',admin:'collection-delivery.html',note:'Persönliche Abholung und Lieferung Ihres Welpen'},
+    {file:'so-funktionierts.html',label:'So funktioniert’s',icon:'→',admin:'so-funktionierts.html',note:'Die sechs Schritte bis zum neuen Familienmitglied'},
     {file:'faq.html',label:'Häufige Fragen',icon:'?',admin:'faq.html',note:'Fragen und Antworten'},
     {file:'contact.html',label:'Kontakt',icon:'✉',admin:'contact.html',note:'Kontakttexte und Kontaktbilder'},
     {file:'privacy-policy.html',label:'Datenschutz',icon:'◌',admin:'privacy.html',note:'Datenschutzhinweise und Rechtstexte'}
@@ -493,10 +494,50 @@
   async function testimonialsManager(){
     const api=window.HerzheimAPI?.baseUrl;
     const tokenKey='herzheim_breeds_admin_token';
+    const pageId=4;
     const token=localStorage.getItem(tokenKey);
 
+    const fields=[
+      ['hero_eyebrow','Hero – kleine Überschrift','Kundenstimmen','input'],
+      ['hero_title','Hero – Hauptüberschrift','Kundenstimmen','input'],
+      ['section_heading','Überschrift der Kundenstimmen','Glückliche Familien. Wunderschöne Geschichten.','input'],
+      ['intro','Einleitung','Jeder Welpe hat seine eigene Geschichte. Mit dem Einzug eines neuen vierbeinigen Familienmitglieds beginnt ein neues Kapitel voller Liebe, Freude und unvergesslicher Momente.','textarea'],
+      ['disclaimer','Hinweis zu den Musterbewertungen','Musterbewertungen – ausschließlich zur Gestaltung der Webseite, keine echten Kundenbewertungen.','textarea'],
+      ['sample_1_author','Bewertung 1 – Name und Hunderasse','Julia M. – Golden Retriever','input'],
+      ['sample_1_quote','Bewertung 1 – Text','„Unser kleiner Milo hat so viel Freude in unser Zuhause gebracht. Es ist wunderschön zu sehen, wie unsere Kinder mit ihm aufwachsen. Wir können uns ein Familienleben ohne ihn gar nicht mehr vorstellen.“','textarea'],
+      ['sample_2_author','Bewertung 2 – Name und Hunderasse','Thomas B. – Labrador Retriever','input'],
+      ['sample_2_quote','Bewertung 2 – Text','„Wir haben jahrelang darüber nachgedacht, einen Hund aufzunehmen. Seit Bruno bei uns ist, fragen wir uns, warum wir so lange gewartet haben. Er ist mittlerweile mein liebster Spaziergangspartner.“','textarea'],
+      ['sample_3_author','Bewertung 3 – Name und Hunderasse','Sabrina K. – Maltipoo','input'],
+      ['sample_3_quote','Bewertung 3 – Text','„Da es mein erster Hund ist, hatte ich anfangs viele Fragen und Unsicherheiten. Meine kleine Luna hat meinen Alltag komplett verändert. Sie ist das Schönste, was mir seit Langem passiert ist.“','textarea'],
+      ['sample_4_author','Bewertung 4 – Name und Hunderasse','Michael S. – Berner Sennenhund','input'],
+      ['sample_4_quote','Bewertung 4 – Text','„Wir haben uns einen liebevollen Familienhund gewünscht. Mit Balou haben wir einen ganz besonderen Begleiter gefunden. Besonders unsere Kinder haben ihn sofort ins Herz geschlossen.“','textarea'],
+      ['sample_5_author','Bewertung 5 – Name und Hunderasse','Katharina W. – Toypudel','input'],
+      ['sample_5_quote','Bewertung 5 – Text','„Ich hätte niemals gedacht, dass ein so kleiner Hund so viel Freude in mein Leben bringen kann. Emma begleitet mich überallhin. Nach Hause zu kommen, ist jetzt der schönste Moment meines Tages.“','textarea'],
+      ['sample_6_author','Bewertung 6 – Name und Hunderasse','Andreas H. – Zwergschnauzer','input'],
+      ['sample_6_quote','Bewertung 6 – Text','„Unser kleiner Oscar ist einfach wunderbar. Er bringt uns jeden Tag zum Lachen und hat eine unglaubliche Persönlichkeit. Die Entscheidung für einen Hund war für uns genau richtig.“','textarea'],
+      ['sample_7_author','Bewertung 7 – Name und Hunderasse','Melanie F. – Cavalier King Charles Spaniel','input'],
+      ['sample_7_quote','Bewertung 7 – Text','„Nach dem Verlust unseres früheren Hundes wussten wir lange nicht, ob wir wieder bereit für einen neuen Begleiter waren. Unsere kleine Bella hat uns gezeigt, wie schön es ist, sein Herz erneut zu öffnen.“','textarea'],
+      ['sample_8_author','Bewertung 8 – Name und Hunderasse','Stefan R. – Australian Shepherd','input'],
+      ['sample_8_quote','Bewertung 8 – Text','„Wir sind eine sehr aktive Familie und haben uns einen Hund gewünscht, der unsere Abenteuer mit uns teilt. Rocky ist mittlerweile bei fast jeder Unternehmung dabei. Er gehört einfach zu uns.“','textarea'],
+      ['sample_9_author','Bewertung 9 – Name und Hunderasse','Nicole L. – Zwergspitz','input'],
+      ['sample_9_quote','Bewertung 9 – Text','„Unser Teddy ist zwar klein, aber seine Persönlichkeit erfüllt das ganze Haus. Mit ihm beginnt jeder Morgen mit einem Lächeln. Wir sind unglaublich glücklich, ihn bei uns zu haben.“','textarea'],
+      ['sample_10_author','Bewertung 10 – Name und Hunderasse','Claudia P. – Lagotto Romagnolo','input'],
+      ['sample_10_quote','Bewertung 10 – Text','„Wir haben uns monatelang über verschiedene Hunderassen informiert. Mit Nala ist so viel Wärme und Freude in unser Zuhause eingezogen. Sie ist aus unserem Alltag nicht mehr wegzudenken.“','textarea'],
+      ['sample_11_author','Bewertung 11 – Name und Hunderasse','Familie Hoffmann – Dackel','input'],
+      ['sample_11_quote','Bewertung 11 – Text','„Eigentlich wollten wir schon seit Jahren einen Dackel haben. Unser kleiner Emil hat uns vom ersten Moment an verzaubert. Manchmal ist er etwas stur, aber genau das macht ihn so liebenswert.“','textarea'],
+      ['sample_12_author','Bewertung 12 – Name und Hunderasse','Martina und Daniel – Havaneser','input'],
+      ['sample_12_quote','Bewertung 12 – Text','„Seit unsere Kinder ausgezogen sind, war es bei uns zu Hause ziemlich ruhig geworden. Mit unserer kleinen Lotti ist wieder Leben eingekehrt. Sie schenkt uns jeden Tag so viel Liebe und Freude.“','textarea'],
+      ['closing_heading','Abschluss – Überschrift','Vielleicht beginnt hier auch Ihre Geschichte','input'],
+      ['closing_text_1','Abschluss – Absatz 1','Jede wundervolle Freundschaft beginnt mit einem kleinen ersten Schritt.','textarea'],
+      ['closing_text_2','Abschluss – Absatz 2','Entdecken Sie unsere Hunderassen und finden Sie heraus, welcher vierbeinige Begleiter am besten zu Ihnen und Ihrem Leben passt.','textarea'],
+      ['closing_signature','Abschluss – Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input'],
+      ['cta_breeds','Schaltfläche – Hunderassen','Unsere Hunderassen entdecken','input'],
+      ['cta_share','Schaltfläche – Erfahrungen teilen','Ihre Erfahrungen mit uns teilen','input']
+    ];
+    const key=name=>`testimonials.html:managed:${name}`;
+
     if(!api){
-      shell('<p class="empty">API-Konfiguration wurde nicht geladen.</p>','Erfahrungen','Kundenstimmen verwalten.');
+      shell('<p class="empty">API-Konfiguration wurde nicht geladen.</p>','Kundenstimmen','Kundenstimmen verwalten.');
       return;
     }
     if(!token){
@@ -507,10 +548,11 @@
     let testimonials=[];
     let selectedId=null;
     let activeFilter='all';
+    let pageSections=[];
 
     const request=async(path,options={})=>{
-      const headers={...(options.headers||{}),'Authorization':`Bearer ${token}`};
-      if(options.body && !(options.body instanceof FormData)) headers['Content-Type']='application/json';
+      const headers={...(options.headers||{}),'Authorization':`Bearer ${localStorage.getItem(tokenKey)}`};
+      if(options.body && !(options.body instanceof FormData))headers['Content-Type']='application/json';
       const response=await fetch(api+path,{...options,headers});
       const data=await response.json().catch(()=>({}));
       if(!response.ok){
@@ -527,6 +569,16 @@
     const statusClass=status=>({pending:'pending',approved:'approved',rejected:'rejected'}[status]||'');
 
     function render(){
+      const byKey=new Map(pageSections.map(section=>[section.section_key,section]));
+      const cards=fields.map(([name,label,defaultValue,type])=>{
+        const section=byKey.get(key(name));
+        const value=section?.content??defaultValue;
+        const control=type==='textarea'
+          ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+          : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+        return `<label class="content-field">${label}${control}</label>`;
+      }).join('');
+
       const rows=testimonials.map(item=>`
         <article class="content-field" style="margin-bottom:14px">
           <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
@@ -545,11 +597,23 @@
 
       const content=`
         <section class="editor-intro">
-          <span>☆</span><div><strong>Testimonials aus der Datenbank</strong>
-          <p>Nur freigegebene Kundenstimmen erscheinen auf der öffentlichen Website.</p></div>
+          <span>☆</span><div><strong>Kundenstimmen – Seiteninhalte</strong>
+          <p>Bearbeiten Sie die Mustertexte und Seitentexte. Diese Inhalte sind klar als Musterbewertungen gekennzeichnet und werden getrennt von echten freigegebenen Kundenbewertungen gespeichert.</p></div>
+        </section>
+        <form id="testimonial-page-form">
+          <section class="editor-section">
+            <div class="section-heading"><div><span>ÖFFENTLICHE SEITE</span><h2>Kundenstimmen bearbeiten</h2></div><p>${fields.length} Felder</p></div>
+            <div class="content-list">${cards}</div>
+            <p id="testimonial-page-message" role="status"></p>
+            <div class="save-bar"><span>In der zentralen Datenbank speichern</span><button class="save-button" type="submit">Seiteninhalte speichern</button></div>
+          </section>
+        </form>
+        <section class="editor-intro">
+          <span>☆</span><div><strong>Echte Kundenbewertungen</strong>
+          <p>Nur echte Bewertungen, die hier freigegeben werden, erscheinen zusätzlich im separaten Bereich der öffentlichen Seite.</p></div>
         </section>
         <section class="editor-section">
-          <div class="section-heading"><div><span>ÜBERSICHT</span><h2>Kundenstimmen</h2></div><p>${testimonials.length} Einträge</p></div>
+          <div class="section-heading"><div><span>ÜBERSICHT</span><h2>Kundenbewertungen moderieren</h2></div><p>${testimonials.length} Einträge</p></div>
           <label for="testimonial-filter">Status filtern</label>
           <select id="testimonial-filter">
             <option value="all" ${activeFilter==='all'?'selected':''}>Alle Status</option>
@@ -557,10 +621,10 @@
             <option value="approved" ${activeFilter==='approved'?'selected':''}>Freigegeben</option>
             <option value="rejected" ${activeFilter==='rejected'?'selected':''}>Abgelehnt</option>
           </select>
-          <div style="margin-top:18px">${rows||'<p class="empty">Keine Kundenstimmen mit diesem Status vorhanden.</p>'}</div>
+          <div style="margin-top:18px">${rows||'<p class="empty">Keine Kundenbewertungen mit diesem Status vorhanden.</p>'}</div>
         </section>
         <section class="editor-section" id="testimonial-editor">
-          <div class="section-heading"><div><span>BEARBEITEN</span><h2 id="testimonial-form-title">${selectedId===null?'Neue Kundenstimme':'Kundenstimme bearbeiten'}</h2></div></div>
+          <div class="section-heading"><div><span>MODERATION</span><h2 id="testimonial-form-title">${selectedId===null?'Neue Kundenbewertung':'Kundenbewertung bearbeiten'}</h2></div></div>
           <form id="testimonial-form">
             <label for="testimonial-author">Name</label>
             <input id="testimonial-author" maxlength="150" required>
@@ -585,13 +649,13 @@
         </section>
         <div style="text-align:right;margin-top:20px"><button type="button" class="text-button" id="testimonial-logout">Abmelden</button></div>`;
 
-      shell(content,'Kundenstimmen','Kundenbewertungen prüfen, bearbeiten und verwalten.');
+      shell(content,'Kundenstimmen','Seiteninhalte bearbeiten und echte Kundenbewertungen verwalten.');
 
+      document.querySelector('#testimonial-page-form').addEventListener('submit',savePage);
       document.querySelector('#testimonial-filter').addEventListener('change',async event=>{
         activeFilter=event.target.value;
         await load();
       });
-
       document.querySelector('#testimonial-form').addEventListener('submit',saveTestimonial);
       document.querySelector('#testimonial-reset').addEventListener('click',resetForm);
 
@@ -605,7 +669,7 @@
           document.querySelector('#testimonial-quote').value=item.quote||'';
           document.querySelector('#testimonial-status').value=item.status||'pending';
           document.querySelector('#testimonial-order').value=item.sort_order??0;
-          document.querySelector('#testimonial-form-title').textContent='Kundenstimme bearbeiten';
+          document.querySelector('#testimonial-form-title').textContent='Kundenbewertung bearbeiten';
           document.querySelector('#testimonial-editor').scrollIntoView({behavior:'smooth'});
         });
       });
@@ -624,7 +688,7 @@
       document.querySelectorAll('[data-delete]').forEach(button=>{
         button.addEventListener('click',async()=>{
           const item=testimonials.find(entry=>Number(entry.id)===Number(button.dataset.delete));
-          if(!item||!confirm(`Kundenstimme von „${item.author}“ wirklich löschen?`))return;
+          if(!item||!confirm(`Kundenbewertung von „${item.author}“ wirklich löschen?`))return;
           try{
             await request('/admin/testimonials/'+encodeURIComponent(item.id),{method:'DELETE'});
             if(Number(selectedId)===Number(item.id))selectedId=null;
@@ -640,6 +704,40 @@
       });
     }
 
+    async function savePage(event){
+      event.preventDefault();
+      const form=event.currentTarget;
+      const button=form.querySelector('button[type="submit"]');
+      const status=document.querySelector('#testimonial-page-message');
+      button.disabled=true;
+      button.textContent='Wird gespeichert …';
+      try{
+        const values=Object.fromEntries(new FormData(form));
+        const byKey=new Map(pageSections.map(section=>[section.section_key,section]));
+        for(let i=0;i<fields.length;i++){
+          const [name,label]=fields[i];
+          const section=byKey.get(key(name));
+          const payload={section_title:label,content:String(values[name]??'').trim(),sort_order:300+i};
+          if(section){
+            await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+          }else{
+            const created=await request(`/admin/pages/${pageId}/sections`,{
+              method:'POST',body:JSON.stringify({...payload,section_key:key(name)})
+            });
+            byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+          }
+        }
+        pageSections=[...byKey.values()];
+        status.textContent='Alle Seiteninhalte wurden erfolgreich in der Datenbank gespeichert.';
+        broadcast();
+      }catch(error){
+        status.textContent='Speichern fehlgeschlagen: '+error.message;
+      }finally{
+        button.disabled=false;
+        button.textContent='Seiteninhalte speichern';
+      }
+    }
+
     function resetForm(){
       selectedId=null;
       const form=document.querySelector('#testimonial-form');
@@ -647,7 +745,7 @@
       form.reset();
       document.querySelector('#testimonial-order').value='0';
       document.querySelector('#testimonial-status').value='pending';
-      document.querySelector('#testimonial-form-title').textContent='Neue Kundenstimme';
+      document.querySelector('#testimonial-form-title').textContent='Neue Kundenbewertung';
       document.querySelector('#testimonial-message').textContent='Neue Einträge bleiben standardmäßig ausstehend.';
     }
 
@@ -666,7 +764,7 @@
         selectedId=null;
         await load();
         resetForm();
-        document.querySelector('#testimonial-message').textContent='Kundenstimme erfolgreich gespeichert.';
+        document.querySelector('#testimonial-message').textContent='Kundenbewertung erfolgreich gespeichert.';
       }catch(error){
         document.querySelector('#testimonial-message').textContent=error.message;
       }
@@ -675,8 +773,12 @@
     async function load(){
       try{
         const query=activeFilter==='all'?'':'&status='+encodeURIComponent(activeFilter);
-        const data=await request('/admin/testimonials?page=1&limit=100'+query);
-        testimonials=data.testimonials||[];
+        const [reviewData,pageData]=await Promise.all([
+          request('/admin/testimonials?page=1&limit=100'+query),
+          request(`/admin/pages/${pageId}`)
+        ]);
+        testimonials=reviewData.testimonials||[];
+        pageSections=pageData.sections||pageData.page?.sections||[];
         render();
       }catch(error){
         shell(`<p class="empty">${esc(error.message)}</p>`,'Kundenstimmen','Fehler beim Laden der Kundenstimmen.');
@@ -885,6 +987,12 @@
 
     function render(sections,slides){
       const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const legacyTestimonialPlaceholder=sections.find(section=>
+        Number(section.id)===22 && section.section_key==='index.html:p:19'
+      );
+      const legacyPlaceholderPanel=legacyTestimonialPlaceholder
+        ? `<section class="editor-section"><div class="section-heading"><div><span>ALTINHALT</span><h2>Alter Kundenstimmen-Platzhalter</h2></div><p>Nur dieser Eintrag</p></div><p>Dieser veraltete Platzhalter befindet sich noch in der Startseiten-Datenbank.</p><button type="button" class="text-button" id="delete-legacy-testimonial">Platzhalter aus der Datenbank löschen</button><p id="legacy-testimonial-message" role="status"></p></section>`
+        : '';
       const cards=groups.map(([heading,items])=>{
         const controls=items.map(([name,label,defaultValue,type])=>{
           const section=byKey.get(key(name));
@@ -903,6 +1011,7 @@
         <form id="home-sections">${cards}
           <section class="editor-section"><p id="section-message" role="status"></p><div class="save-bar"><span>${fields.length} bearbeitbare Textfelder in ${groups.length} Bereichen</span><button class="save-button" type="submit">Alle Startseiten-Inhalte speichern</button></div></section>
         </form>
+        ${legacyPlaceholderPanel}
         <section class="editor-section"><div class="section-heading"><div><span>BILDER</span><h2>Hero-Slider</h2></div><p>${slides.length} Einträge</p></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:9px">Titel / Alternativtext</th><th style="padding:9px">Status</th><th style="padding:9px">Aktion</th></tr></thead><tbody>${slideRows||'<tr><td colspan="3" class="empty">Noch keine Hero-Bilder gespeichert.</td></tr>'}</tbody></table></div></section>
         <form id="home-add-slide"><section class="editor-section"><div class="section-heading"><div><span>NEUES BILD</span><h2>Hero-Bild hinzufügen</h2></div></div><div class="content-list"><label class="content-field">Bild vom Computer auswählen<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><div id="hero-image-preview" style="margin:12px 0"></div><label class="content-field">Alternativtext<input name="alt_text" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Titel<input name="title" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Beschreibung<textarea name="description" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px"></textarea></label><label class="content-field">Button-Text<input name="button_text" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Button-Link<input name="button_link" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Sortierreihenfolge<input name="sort_order" type="number" value="${slides.length}" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Status<select name="status" style="display:block;width:100%;padding:10px;margin-top:7px"><option value="active">Aktiv</option><option value="inactive">Inaktiv</option></select></label></div><p id="slide-message" role="status"></p><button class="save-button" type="submit">Hero-Bild speichern</button></section></form>`;
 
@@ -912,6 +1021,24 @@
         localStorage.removeItem(tokenKey);
         location.replace('index.html');
       });
+
+      const deleteLegacyTestimonial=document.querySelector('#delete-legacy-testimonial');
+      if(deleteLegacyTestimonial){
+        deleteLegacyTestimonial.addEventListener('click',async()=>{
+          if(!confirm('Nur den alten Kundenstimmen-Platzhalter (Datenbank-ID 22) endgültig löschen?'))return;
+          deleteLegacyTestimonial.disabled=true;
+          const status=document.querySelector('#legacy-testimonial-message');
+          status.textContent='Platzhalter wird gelöscht …';
+          try{
+            await request(`/admin/pages/sections/${legacyTestimonialPlaceholder.id}`,{method:'DELETE'});
+            status.textContent='Der alte Kundenstimmen-Platzhalter wurde gelöscht.';
+            await load();
+          }catch(error){
+            status.textContent='Löschen fehlgeschlagen: '+error.message;
+            deleteLegacyTestimonial.disabled=false;
+          }
+        });
+      }
 
       document.querySelector('#home-add-slide [name="image_file"]').addEventListener('change',event=>{
         const file=event.currentTarget.files[0];
@@ -1804,5 +1931,195 @@
     await load();
   }
 
-  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current?.file==='faq.html') faqManager(); else if(current?.file==='health-responsibility.html') healthManager(); else if(current?.file==='collection-delivery.html') collectionDeliveryManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
+  async function howItWorksManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const groups=[
+      ['SO FUNKTIONIERT’S',[
+        ['hero_title','Hauptüberschrift','So funktioniert’s','input'],
+        ['hero_subtitle','Unterüberschrift','In wenigen Schritten zu Ihrem neuen Familienmitglied','input'],
+        ['intro_1','Einleitung 1','Ein Welpe ist nicht einfach nur ein Hund. Er ist ein neuer Freund, ein treuer Begleiter und ein Familienmitglied, mit dem Sie viele wunderschöne Erinnerungen schaffen werden.','textarea'],
+        ['intro_2','Einleitung 2','Bei Herzheim möchten wir Sie auf diesem besonderen Weg persönlich begleiten und Ihnen dabei helfen, eine bewusste und glückliche Entscheidung zu treffen.','textarea']
+      ]],
+      ['1. ENTDECKEN SIE IHRE LIEBLINGSRASSE',[
+        ['step1_heading','Überschrift','1. Entdecken Sie Ihre Lieblingsrasse','input'],
+        ['step1_p1','Absatz 1','Stöbern Sie durch unsere Hunderassen und entdecken Sie, welcher vierbeinige Begleiter am besten zu Ihnen, Ihrer Familie und Ihrem Lebensstil passt.','textarea']
+      ]],
+      ['2. TEILEN SIE UNS IHRE WÜNSCHE MIT',[
+        ['step2_heading','Überschrift','2. Teilen Sie uns Ihre Wünsche mit','input'],
+        ['step2_p1','Absatz 1','Haben Sie bereits eine bestimmte Vorstellung von Ihrem zukünftigen Welpen?','textarea'],
+        ['step2_p2','Absatz 2','Teilen Sie uns über unser Anfrageformular Ihre Wünsche bezüglich Geschlecht, Farbe und gegebenenfalls weiterer Eigenschaften mit. Gerne erfahren wir auch etwas über Sie und das zukünftige Zuhause Ihres Welpen.','textarea']
+      ]],
+      ['3. LERNEN SIE IHREN WUNSCHWELPEN KENNEN',[
+        ['step3_heading','Überschrift','3. Lernen Sie Ihren Wunschwelpen kennen','input'],
+        ['step3_p1','Absatz 1','Nach Ihrer Anfrage informieren wir Sie persönlich über die aktuelle Verfügbarkeit.','textarea'],
+        ['step3_p2','Absatz 2','Sollte ein passender Welpe verfügbar sein, erhalten Sie individuelle Informationen, aktuelle Bilder und Videos. Gerne beantworten wir Ihre Fragen, besprechen die Gesundheitsunterlagen und vereinbaren einen persönlichen Kennenlerntermin.','textarea']
+      ]],
+      ['4. RESERVIEREN SIE IHREN WELPEN',[
+        ['step4_heading','Überschrift','4. Reservieren Sie Ihren Welpen','input'],
+        ['step4_p1','Absatz 1','Wenn Sie sich sicher sind, dass der Welpe zu Ihnen und Ihrer Familie passt, besprechen wir gemeinsam die nächsten Schritte.','textarea'],
+        ['step4_p2','Absatz 2','Sie erhalten einen schriftlichen Reservierungs- und Kaufvertrag mit allen wichtigen Informationen, dem vereinbarten Kaufpreis sowie den Zahlungs- und Übergabebedingungen.','textarea'],
+        ['step4_p3','Absatz 3','Nehmen Sie sich ausreichend Zeit, um alle Informationen und Unterlagen zu prüfen, bevor Sie eine verbindliche Entscheidung treffen.','textarea']
+      ]],
+      ['5. ABHOLUNG ODER LIEFERUNG',[
+        ['step5_heading','Überschrift','5. Abholung oder Lieferung','input'],
+        ['step5_p1','Absatz 1','Gemeinsam vereinbaren wir einen passenden Termin für die Übergabe Ihres neuen Familienmitglieds.','textarea'],
+        ['step5_p2','Absatz 2','Sie können Ihren Welpen nach Absprache persönlich abholen oder sich über eine mögliche tiergerechte Lieferung informieren. Die jeweiligen Möglichkeiten, Kosten und Bedingungen werden vorab transparent besprochen.','textarea']
+      ]],
+      ['6. WILLKOMMEN IN IHREM NEUEN ZUHAUSE',[
+        ['step6_heading','Überschrift','6. Willkommen in Ihrem neuen Zuhause','input'],
+        ['step6_p1','Absatz 1','Endlich beginnt ein neues Kapitel voller Liebe, Freude und unvergesslicher Momente.','textarea'],
+        ['step6_p2','Absatz 2','Die ersten Tage in einem neuen Zuhause sind für einen Welpen besonders wichtig. Geben Sie Ihrem kleinen Begleiter ausreichend Zeit, Ruhe und Geborgenheit, damit er sich an seine neue Umgebung gewöhnen kann.','textarea'],
+        ['step6_p3','Absatz 3','Auch nach der Übergabe können Sie sich bei Fragen gerne an uns wenden.','textarea']
+      ]],
+      ['IHR GLÜCK BEGINNT MIT VIER KLEINEN PFOTEN',[
+        ['closing_heading','Abschlussüberschrift','Ihr Glück beginnt mit vier kleinen Pfoten','input'],
+        ['closing_p1','Absatz 1','Jede große Freundschaft beginnt mit einem kleinen ersten Schritt.','textarea'],
+        ['closing_p2','Absatz 2','Vielleicht ist jetzt der richtige Zeitpunkt, um Ihre ganz persönliche Geschichte zu beginnen.','textarea'],
+        ['closing_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+      ]]
+    ];
+    const fields=groups.flatMap(group=>group[1]);
+    const key=name=>`so-funktionierts.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','So funktioniert’s','Inhalte der Ablaufseite verwalten.');
+      return;
+    }
+
+    async function load(){
+      if(!localStorage.getItem(tokenKey)){
+        location.replace('index.html?returnTo=so-funktionierts.html');
+        return;
+      }
+      try{
+        const listing=await request('/admin/pages?search=so-funktionierts&page=1&limit=100');
+        const page=(listing.pages||[]).find(item=>String(item.slug||'').toLowerCase()==='so-funktionierts');
+        if(!page){
+          shell(`<section class="editor-section">
+            <h2>Seite noch nicht in der Datenbank vorhanden</h2>
+            <p>Die öffentliche Seite ist bereits im Frontend vorhanden. Erstellen Sie jetzt den Datenbankeintrag, um die Inhalte anschließend bearbeiten zu können.</p>
+            <p id="collection-create-status" role="status"></p>
+            <button class="save-button" id="collection-create-page" type="button">Seite jetzt erstellen</button>
+          </section>`,'So funktioniert’s','Inhalte der Ablaufseite verwalten.');
+          document.querySelector('#collection-create-page').addEventListener('click',createPage);
+          return;
+        }
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=so-funktionierts.html');
+          return;
+        }
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="collection-retry" type="button">Erneut versuchen</button></section>`,'So funktioniert’s','Inhalte der Ablaufseite verwalten.');
+        document.querySelector('#collection-retry').addEventListener('click',load);
+      }
+    }
+
+    async function createPage(){
+      const button=document.querySelector('#collection-create-page');
+      const status=document.querySelector('#collection-create-status');
+      button.disabled=true;
+      button.textContent='Seite wird erstellt …';
+      try{
+        const created=await request('/admin/pages',{
+          method:'POST',
+          body:JSON.stringify({
+            title:'So funktioniert’s',
+            slug:'so-funktionierts',
+            meta_description:'Erfahren Sie, wie Sie in wenigen Schritten Ihr neues Familienmitglied bei Herzheim finden.',
+            status:'published',
+            sort_order:8
+          })
+        });
+        const page=created.page;
+        if(!page?.id)throw Error('Die Seite wurde angelegt, aber die Seiten-ID konnte nicht gelesen werden.');
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        status.textContent='Erstellen fehlgeschlagen: '+error.message;
+        button.disabled=false;
+        button.textContent='Erneut versuchen';
+      }
+    }
+
+    function render(page,sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const cards=groups.map(([heading,items])=>{
+        const controls=items.map(([name,label,defaultValue,type])=>{
+          const section=byKey.get(key(name));
+          const value=section?.content??defaultValue;
+          const control=type==='textarea'
+            ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+            : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+          return `<label class="content-field">${label}${control}</label>`;
+        }).join('');
+        return `<section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>${heading}</h2></div><p>${items.length} Felder</p></div><div class="content-list">${controls}</div></section>`;
+      }).join('');
+
+      const content=`<section class="editor-intro"><span>↗</span><div><strong>So funktioniert’s – Datenbankverwaltung</strong><p>Bearbeiten Sie die Inhalte der öffentlichen Seite. Änderungen werden zentral gespeichert.</p></div><button class="preview-link" id="collection-logout" type="button">Abmelden</button></section>
+        <form id="collection-sections">${cards}
+          <section class="editor-section"><p id="collection-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'So funktioniert’s')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section>
+        </form>`;
+      shell(content,'So funktioniert’s','Texte und Inhalte der Ablaufseite bearbeiten.');
+
+      document.querySelector('#collection-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+
+      document.querySelector('#collection-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#collection-save-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={
+              section_title:label,
+              content:String(values[name]??'').trim(),
+              sort_order:500+i
+            };
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${page.id}/sections`,{
+                method:'POST',
+                body:JSON.stringify({...payload,section_key:key(name)})
+              });
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Änderungen speichern';
+        }
+      });
+    }
+
+    await load();
+  }
+
+  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current?.file==='faq.html') faqManager(); else if(current?.file==='health-responsibility.html') healthManager(); else if(current?.file==='collection-delivery.html') collectionDeliveryManager(); else if(current?.file==='so-funktionierts.html') howItWorksManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
 })();
