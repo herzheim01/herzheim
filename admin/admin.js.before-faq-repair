@@ -1,0 +1,1156 @@
+(() => {
+  const STORE = 'pfotenherz_cms_v1';
+  const app = document.querySelector('#admin-app');
+  if (!app) return;
+  const pages = [
+    {file:'index.html',label:'Startseite',icon:'⌂',admin:'home.html',note:'Hero, Einleitung, Rassen und Handlungsaufrufe'},
+    {file:'about-us.html',label:'Über uns',icon:'♡',admin:'about.html',note:'Geschichte, Werte und Vorstellung'},
+    {file:'available-breeds.html',label:'Available Breeds',icon:'♧',admin:'breeds.html',note:'Rassefinder, Einleitung und Katalog'},
+    {file:'testimonials.html',label:'Kundenstimmen',icon:'☆',admin:'experiences.html',note:'Kundenstimmen und Feedback-Bereich'},
+    {file:'services.html',label:'Unser Ablauf',icon:'→',admin:'process.html',note:'Ablauf, Schritte und Vorbereitung'},
+    {file:'health-responsibility.html',label:'Gesundheit & Verantwortung',icon:'✚',admin:'health.html',note:'Gesundheit, Wohlbefinden und verantwortungsvolle Entscheidungen'},
+    {file:'collection-delivery.html',label:'Abholung & Lieferung',icon:'↗',admin:'collection-delivery.html',note:'Persönliche Abholung und Lieferung Ihres Welpen'},
+    {file:'so-funktionierts.html',label:'So funktioniert’s',icon:'→',admin:'so-funktionierts.html',note:'Die sechs Schritte bis zum neuen Familienmitglied'},
+    {file:'faq.html',label:'Häufig gestellte Fragen (FAQ)',icon:'?',admin:'faq.html',note:'Fragen und Antworten'},
+    {file:'contact.html',label:'Kontakt',icon:'✉',admin:'contact.html',note:'Kontakttexte und Kontaktbilder'},
+    {file:'privacy-policy.html',label:'Datenschutz',icon:'◌',admin:'privacy.html',note:'Datenschutzhinweise und Rechtstexte'}
+  ];
+  const current = pages.find(page => page.file === app.dataset.page);
+  const view = app.dataset.view || 'dashboard';
+  const esc = value => String(value ?? '').replace(/[&<>"']/g, char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));
+  const read = () => { try { return JSON.parse(localStorage.getItem(STORE) || '{}'); } catch { return {}; } };
+  const save = data => localStorage.setItem(STORE, JSON.stringify(data));
+  const navigation = () => `<div class="nav-label">SEITEN</div>${pages.map(page => `<a class="side-link ${current?.file===page.file?'active':''}" href="${page.admin}"><span>${page.icon}</span>${page.label}</a>`).join('')}<div class="nav-label">VERWALTUNG</div><a class="side-link ${view==='messages'?'active':''}" href="messages.html"><span>✉</span>Nachrichten</a><a class="side-link" href="blog.html"><span>▤</span>Blog</a><a class="side-link ${view==='settings'?'active':''}" href="settings.html"><span>⚙</span>Website-Einstellungen</a><a class="side-link" href="users.html"><span>♙</span>Benutzerverwaltung</a><a class="side-link" href="email-settings.html"><span>✉</span>E-Mail-Einstellungen</a>`;
+  const broadcast = () => { try { new BroadcastChannel('pfotenherz-live').postMessage('updated'); } catch {} };
+
+  function shell(content,title,description){
+    app.innerHTML=`<header class="admin-top"><a class="admin-brand" href="dashboard.html"><span>♥</span> Herzheim <b>Admin</b></a><a href="../${current?.file||'index.html'}" target="_blank">Website ansehen ↗</a></header><div class="admin-layout"><aside class="admin-sidebar"><div class="sidebar-title"><span>WEBSITE</span><strong>Seiten bearbeiten</strong><small>Jede Seite hat ihren eigenen Editor.</small></div><nav>${navigation()}</nav></aside><main class="admin-main"><div class="page-head"><div><span class="eyebrow">HERZHEIM / WEBSITE-EDITOR</span><h1>${title}</h1><p>${description}</p></div>${current?`<a class="preview-link" href="../${current.file}" target="_blank">Vorschau öffnen ↗</a>`:''}</div>${content}</main></div>`;
+  }
+
+  function dashboard(){
+    const cards=pages.map(page=>`<a class="page-card" href="${page.admin}"><span>${page.icon}</span><div><strong>${page.label}</strong><small>${page.note}</small></div><b>→</b></a>`).join('');
+    shell(`<section class="dashboard-hero"><div><span>CONTENT MANAGEMENT</span><h2>Ihre Website<br><em>einfach bearbeiten.</em></h2><p>Öffnen Sie eine Seite und bearbeiten Sie dort direkt alle Überschriften, Texte und Bilder dieser Seite.</p></div><div class="hero-mark">♥</div></section><section class="page-grid">${cards}</section><section class="how-it-works"><h2>So funktioniert es</h2><div><article><b>1</b><strong>Seite auswählen</strong><span>Öffnen Sie links die Seite, die Sie ändern möchten.</span></article><article><b>2</b><strong>Inhalte bearbeiten</strong><span>Ändern Sie Texte oder wählen Sie neue Bilder von Ihrem Computer.</span></article><article><b>3</b><strong>Speichern & prüfen</strong><span>Speichern Sie und öffnen Sie die Vorschau der jeweiligen Seite.</span></article></div></section>`,'Dashboard','Ein klarer Einstieg in die Bearbeitung Ihrer öffentlichen Website.');
+  }
+
+  async function editor(){
+    shell('<div class="loading">Seiteninhalte werden geladen …</div>',current.label,current.note);
+    try{
+      const html=await fetch(`../${current.file}`).then(response=>{if(!response.ok)throw Error();return response.text()});
+      const doc=new DOMParser().parseFromString(html,'text/html');
+      const textNodes=[...doc.querySelectorAll('main h1,main h2,main h3,main p,main small,main blockquote,main li')];
+      const images=[...doc.querySelectorAll('main img')];
+      const db=read();
+      const fields=textNodes.map((element,index)=>{const key=element.dataset.cmsKey||`${current.file}:node:${index}`;return `<article class="content-field"><label for="content-${index}"><span>${element.tagName.toLowerCase()}</span>${esc(element.textContent.trim().slice(0,86))}</label><textarea id="content-${index}" data-key="${esc(key)}" rows="${/H[12]/.test(element.tagName)?2:4}">${esc((db.content||{})[key]??element.textContent.trim())}</textarea></article>`}).join('')||'<p class="empty">Auf dieser Seite gibt es keine bearbeitbaren Texte.</p>';
+      const pictures=images.map((image,index)=>{const key=`${current.file}:img:${index}`,source=(db.images||{})[key]||image.getAttribute('src')||'';return `<article class="image-field"><img src="${esc(source)}" alt="${esc(image.alt||'Website-Bild')}"><div><strong>Bild ${index+1}</strong><small>${esc(image.alt||'Website-Bild')}</small><label class="file-button">Bild ersetzen<input type="file" accept="image/jpeg,image/png,image/webp" data-image-index="${index}" hidden></label><button type="button" class="text-button" data-reset-image="${index}">Original wiederherstellen</button></div></article>`}).join('')||'<p class="empty">Auf dieser Seite gibt es keine Bilder.</p>';
+      const content=`<section class="editor-intro"><span>${current.icon}</span><div><strong>${current.label}</strong><p>Alle Felder unten stammen direkt aus dieser Frontend-Seite.</p></div><a class="preview-link" href="../${current.file}" target="_blank">Live-Vorschau ↗</a></section><form id="page-form"><section class="editor-section"><div class="section-heading"><div><span>TEXT</span><h2>Überschriften & Texte</h2></div><p>${textNodes.length} bearbeitbare Felder</p></div><div class="content-list">${fields}</div></section><section class="editor-section"><div class="section-heading"><div><span>BILDER</span><h2>Bilder dieser Seite</h2></div><p>${images.length} Bilder</p></div><div class="image-list">${pictures}</div></section><div class="save-bar"><span id="save-status">Noch keine Änderungen gespeichert.</span><button class="save-button" type="submit">Änderungen speichern</button></div></form>`;
+      shell(content,current.label,current.note);
+      const form=document.querySelector('#page-form');
+      form.querySelectorAll('[data-image-index]').forEach(input=>input.addEventListener('change',()=>{const file=input.files?.[0];if(!file)return;if(!file.type.startsWith('image/'))return alert('Bitte wählen Sie eine Bilddatei aus.');const reader=new FileReader();reader.onload=()=>{input.closest('.image-field').querySelector('img').src=reader.result;input.dataset.value=reader.result};reader.readAsDataURL(file)}));
+      form.querySelectorAll('[data-reset-image]').forEach(button=>button.addEventListener('click',()=>{const data=read();delete(data.images||{})[`${current.file}:img:${button.dataset.resetImage}`];save(data);editor()}));
+      form.addEventListener('submit',event=>{event.preventDefault();const data=read();data.content=data.content||{};data.images=data.images||{};form.querySelectorAll('textarea[data-key]').forEach(field=>data.content[field.dataset.key]=field.value.trim());form.querySelectorAll('[data-image-index]').forEach(input=>{if(input.dataset.value)data.images[`${current.file}:img:${input.dataset.imageIndex}`]=input.dataset.value});save(data);broadcast();document.querySelector('#save-status').textContent='Gespeichert – eine offene Website-Vorschau aktualisiert sich automatisch.'});
+    }catch{shell('<div class="empty">Diese Seite konnte nicht geladen werden. Öffnen Sie das Dashboard über einen lokalen oder veröffentlichten Webserver.</div>',current.label,current.note)}
+  }
+
+  async function breedsManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Available Breeds','Datenbankverwaltung der Rassen.');
+      return;
+    }
+
+    function login(message=''){
+      shell(`<section class="editor-section" style="max-width:520px">
+        <div class="section-heading"><div><span>ADMINISTRATOR</span><h2>Anmelden</h2></div></div>
+        <p>Bitte melden Sie sich an, um die Rassendatenbank zu verwalten.</p>
+        <form id="breed-login" class="content-list">
+          <label>Benutzername oder E-Mail<input name="identifier" required autocomplete="username" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label>
+          <label>Passwort<input name="password" type="password" required autocomplete="current-password" style="display:block;width:100%;padding:12px;border:1px solid var(--line);border-radius:6px;margin-top:6px"></label>
+          <p id="login-error" style="color:#b33">${esc(message)}</p>
+          <button class="save-button" type="submit">Anmelden</button>
+        </form>
+      </section>`,'Available Breeds','Datenbankverwaltung der Rassen.');
+
+      document.querySelector('#breed-login').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button');
+        button.disabled=true;
+        button.textContent='Anmeldung läuft …';
+        try{
+          const data=await request('/auth/login',{
+            method:'POST',
+            body:JSON.stringify(Object.fromEntries(new FormData(form)))
+          });
+          if(!data.token)throw Error('Der Server hat kein Anmeldetoken zurückgegeben.');
+          localStorage.setItem(tokenKey,data.token);
+          await load();
+        }catch(error){
+          document.querySelector('#login-error').textContent=error.message;
+          button.disabled=false;
+          button.textContent='Anmelden';
+        }
+      });
+    }
+
+    async function load(selectedId=null){
+      try{
+        const data=await request('/admin/breeds?page=1&limit=100');
+        render(data.breeds||[],selectedId);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=breeds.html');
+          return;
+        }
+        shell(`<section class="editor-section">
+          <p style="color:#b33">${esc(error.message)}</p>
+          <button class="save-button" id="breed-retry">Erneut versuchen</button>
+        </section>`,'Available Breeds','Datenbankverwaltung der Rassen.');
+        document.querySelector('#breed-retry').addEventListener('click',()=>load(selectedId));
+      }
+    }
+
+    function render(breeds,selectedId=null){
+      const rows=breeds.map(b=>`<tr>
+        <td>${esc(b.name)}</td><td>${esc(b.slug)}</td><td>${esc(b.status)}</td>
+        <td>
+          <button type="button" class="text-button" data-edit="${Number(b.id)}">Bearbeiten</button>
+          <button type="button" class="text-button" data-delete="${Number(b.id)}">Löschen</button>
+        </td>
+      </tr>`).join('');
+
+      const field=(label,name,value='',type='text',extra='')=>
+        `<label class="content-field">${label}
+          <input name="${name}" type="${type}" value="${esc(value)}" ${extra}
+            style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px">
+        </label>`;
+
+      const textarea=(label,name,rows=4,placeholder='')=>
+        `<label class="content-field">${label}
+          <textarea name="${name}" rows="${rows}" placeholder="${esc(placeholder)}"
+            style="display:block;width:100%;padding:10px;border:1px solid #d6e1e9;border-radius:6px;margin-top:7px"></textarea>
+        </label>`;
+
+      const content=`
+        <section class="editor-intro">
+          <span>♧</span>
+          <div><strong>Rassen-Datenbank</strong><p>Katalog und individuelle Rassen-Landingpages werden getrennt verwaltet und gespeichert.</p></div>
+          <button class="preview-link" id="breed-logout" type="button">Abmelden</button>
+        </section>
+
+        <section class="editor-section">
+          <div class="section-heading">
+            <div><span>RASSEPORTRÄTS</span><h2>Gespeicherte Rassen</h2></div>
+            <p>${breeds.length} Einträge</p>
+          </div>
+          <div style="overflow-x:auto">
+            <table style="width:100%;border-collapse:collapse;text-align:left">
+              <thead><tr><th style="padding:10px">Name</th><th style="padding:10px">Slug</th><th style="padding:10px">Status</th><th style="padding:10px">Aktionen</th></tr></thead>
+              <tbody>${rows||'<tr><td colspan="4" class="empty">Noch keine Rassen in der Datenbank.</td></tr>'}</tbody>
+            </table>
+          </div>
+        </section>
+
+        <form id="breed-catalogue-form">
+          <section class="editor-section">
+            <div class="section-heading">
+              <div><span>AVAILABLE BREEDS</span><h2 id="catalogue-form-title">Katalog – neue Rasse</h2></div>
+              <p>Nur Inhalte der Katalogkarte</p>
+            </div>
+            <input type="hidden" name="id">
+            <div class="content-list">
+              ${field('Name','name')}
+              ${field('Slug (z. B. golden-retriever)','slug')}
+              <input type="hidden" name="image_url">
+              <input type="hidden" name="media_id">
+              <label class="content-field">Katalogbild hochladen
+                <input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" style="display:block;width:100%;margin-top:9px">
+              </label>
+              <div id="breed-image-preview" style="display:none;margin:12px 0 18px">
+                <strong>Bildvorschau</strong>
+                <img id="breed-preview-img" alt="Bildvorschau" style="display:block;width:100%;max-width:280px;height:180px;object-fit:cover;border-radius:8px;margin-top:8px">
+                <button type="button" id="breed-remove-image" class="text-button">Bild entfernen</button>
+              </div>
+              ${field('Fakten – Zeile 1','fact1')}
+              ${field('Fakten – Zeile 2','fact2')}
+              ${field('Kurzer Katalog-Tag','tag')}
+              ${textarea('Katalogbeschreibung','description',5)}
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+                <label class="content-field">Status
+                  <select name="status" style="display:block;width:100%;padding:10px;margin-top:7px">
+                    <option value="published">Veröffentlicht</option>
+                    <option value="draft">Entwurf</option>
+                  </select>
+                </label>
+                ${field('Sortierreihenfolge','sort_order','0','number','step="1"')}
+              </div>
+            </div>
+            <p id="catalogue-message" role="status"></p>
+            <div class="save-bar">
+              <span>Speichert ausschließlich die Katalogdaten.</span>
+              <div>
+                <button type="button" class="preview-link" id="catalogue-reset">Neue Rasse</button>
+                <button class="save-button" type="submit">Katalog speichern</button>
+              </div>
+            </div>
+          </section>
+        </form>
+
+        <form id="breed-landing-form">
+          <section class="editor-section">
+            <div class="section-heading">
+              <div><span>INDIVIDUELLE RASSENSEITE</span><h2>Breed Details – Landingpage</h2></div>
+              <p>Unabhängig vom Katalog</p>
+            </div>
+            <p id="landing-selection-note">Bitte wählen Sie zuerst eine Rasse aus der Liste oder speichern Sie eine neue Katalog-Rasse.</p>
+            <fieldset id="landing-fields" disabled style="border:0;padding:0;margin:0">
+              <input type="hidden" name="breed_id">
+              <div class="content-list">
+                ${field('Hauptüberschrift','main_heading')}
+                ${field('Unterüberschrift','sub_heading')}
+                ${textarea('Ausführliche Beschreibung','description',7)}
+                ${textarea('Pflegehinweise','care_information',7)}
+                <h3>Vier Eigenschaften</h3>
+                ${field('Eigenschaft 1','characteristic1')}
+                ${field('Eigenschaft 2','characteristic2')}
+                ${field('Eigenschaft 3','characteristic3')}
+                ${field('Eigenschaft 4','characteristic4')}
+                ${field('Welpenpreis (€)','price','','number','min="0" step="0.01"')}
+                ${field('Farbe / Fellfarben','colour')}
+                <h3>Galerie</h3>
+                <label class="content-field">Weitere Galeriebilder hochladen
+                  <input name="gallery_files" type="file" accept="image/jpeg,image/png,image/webp" multiple style="display:block;width:100%;margin-top:9px">
+                </label>
+                ${textarea('Galerie-Bildpfade (ein Pfad pro Zeile)','gallery_json',5,'/uploads/bild1.jpg')}
+              </div>
+              <p id="landing-message" role="status"></p>
+              <div class="save-bar">
+                <span>Speichert ausschließlich die individuelle Landingpage.</span>
+                <button class="save-button" type="submit">Landingpage speichern</button>
+              </div>
+            </fieldset>
+          </section>
+        </form>`;
+
+      shell(content,'Available Breeds','Verwalten Sie Katalog und individuelle Rassen-Landingpages getrennt.');
+
+      const catalogueForm=document.querySelector('#breed-catalogue-form');
+      const landingForm=document.querySelector('#breed-landing-form');
+      const landingFields=document.querySelector('#landing-fields');
+      const previewBox=document.querySelector('#breed-image-preview');
+      const previewImg=document.querySelector('#breed-preview-img');
+      let previewObjectUrl='';
+
+      const showImagePreview=(url='')=>{
+        if(previewObjectUrl){
+          URL.revokeObjectURL(previewObjectUrl);
+          previewObjectUrl='';
+        }
+        if(!url){
+          previewBox.style.display='none';
+          previewImg.removeAttribute('src');
+          return;
+        }
+        previewImg.src=/^https?:\/\//i.test(url)?url:new URL(url,new URL(api).origin).href;
+        previewBox.style.display='block';
+      };
+
+      catalogueForm.elements.image_file.addEventListener('change',()=>{
+        const file=catalogueForm.elements.image_file.files[0];
+        if(!file)return;
+        if(previewObjectUrl)URL.revokeObjectURL(previewObjectUrl);
+        previewObjectUrl=URL.createObjectURL(file);
+        previewImg.src=previewObjectUrl;
+        previewBox.style.display='block';
+      });
+
+      document.querySelector('#breed-remove-image').addEventListener('click',()=>{
+        catalogueForm.elements.image_url.value='';
+        catalogueForm.elements.media_id.value='';
+        catalogueForm.elements.image_file.value='';
+        showImagePreview();
+      });
+
+      const clearLanding=()=>{
+        landingForm.reset();
+        landingForm.elements.breed_id.value='';
+        landingFields.disabled=true;
+        document.querySelector('#landing-selection-note').textContent='Bitte wählen Sie zuerst eine Rasse aus der Liste oder speichern Sie eine neue Katalog-Rasse.';
+        document.querySelector('#landing-message').textContent='';
+      };
+
+      const selectBreed=async id=>{
+        const breed=breeds.find(item=>Number(item.id)===Number(id));
+        if(!breed)return;
+
+        catalogueForm.reset();
+        Object.keys(breed).forEach(key=>{
+          if(catalogueForm.elements[key])catalogueForm.elements[key].value=breed[key]??'';
+        });
+        catalogueForm.elements.id.value=breed.id;
+        showImagePreview(breed.image_url||'');
+        document.querySelector('#catalogue-form-title').textContent='Katalog bearbeiten: '+breed.name;
+        document.querySelector('#catalogue-message').textContent='';
+
+        clearLanding();
+        landingForm.elements.breed_id.value=breed.id;
+        landingFields.disabled=false;
+        document.querySelector('#landing-selection-note').textContent='Landingpage für: '+breed.name;
+
+        try{
+          const result=await request('/admin/breeds/'+encodeURIComponent(breed.id)+'/landing-page');
+          const landing=result.landingPage;
+          if(landing){
+            landingForm.elements.main_heading.value=landing.main_heading??'';
+            landingForm.elements.sub_heading.value=landing.sub_heading??'';
+            landingForm.elements.description.value=landing.description??'';
+            landingForm.elements.care_information.value=landing.care_information??'';
+            const characteristics=Array.isArray(landing.characteristics)?landing.characteristics:[];
+            for(let i=0;i<4;i++)landingForm.elements['characteristic'+(i+1)].value=characteristics[i]??'';
+            landingForm.elements.price.value=landing.price??'';
+            landingForm.elements.colour.value=landing.colour??'';
+            const gallery=Array.isArray(landing.gallery_json)?landing.gallery_json:[];
+            landingForm.elements.gallery_json.value=gallery.join('\n');
+          }
+        }catch(error){
+          document.querySelector('#landing-message').textContent='Landingpage konnte nicht geladen werden: '+error.message;
+        }
+      };
+
+      catalogueForm.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const button=catalogueForm.querySelector('button[type="submit"]');
+        const status=document.querySelector('#catalogue-message');
+        button.disabled=true;
+        status.textContent='Katalogdaten werden gespeichert …';
+
+        try{
+          const values=Object.fromEntries(new FormData(catalogueForm));
+          const id=values.id;
+          const imageFile=values.image_file;
+          delete values.id;
+          delete values.image_file;
+          delete values.gallery_files;
+          delete values.gallery_json;
+          delete values.price;
+          delete values.colour;
+          delete values.main_heading;
+          delete values.sub_heading;
+          delete values.characteristic1;
+          delete values.characteristic2;
+          delete values.characteristic3;
+          delete values.characteristic4;
+
+          values.sort_order=Number.parseInt(values.sort_order,10)||0;
+          values.media_id=values.media_id?Number(values.media_id):null;
+          values.image_url=values.image_url||null;
+
+          if(imageFile&&imageFile.size){
+            const uploadForm=new FormData();
+            uploadForm.append('image',imageFile);
+            uploadForm.append('alt_text',values.name||'Rassebild');
+            const uploaded=await request('/admin/media/upload',{method:'POST',body:uploadForm});
+            values.image_url=uploaded.media.file_path;
+            values.media_id=uploaded.media.id;
+          }
+
+          const result=await request('/admin/breeds'+(id?'/'+encodeURIComponent(id):''),{
+            method:id?'PUT':'POST',
+            body:JSON.stringify(values)
+          });
+
+          const savedId=id||result.breed_id;
+          if(!savedId)throw Error('Die Rasse wurde gespeichert, aber der Server hat keine Breed-ID zurückgegeben.');
+          await load(savedId);
+          document.querySelector('#catalogue-message').textContent='Katalogdaten gespeichert. Die Landingpage kann jetzt separat bearbeitet werden.';
+        }catch(error){
+          status.textContent=error.message;
+        }finally{
+          button.disabled=false;
+        }
+      });
+
+      landingForm.addEventListener('submit',async event=>{
+        event.preventDefault();
+        const button=landingForm.querySelector('button[type="submit"]');
+        const status=document.querySelector('#landing-message');
+        const breedId=landingForm.elements.breed_id.value;
+        if(!breedId){
+          status.textContent='Bitte wählen Sie zuerst eine gespeicherte Katalog-Rasse.';
+          return;
+        }
+
+        button.disabled=true;
+        status.textContent='Landingpage wird gespeichert …';
+
+        try{
+          const values=Object.fromEntries(new FormData(landingForm));
+          const galleryFiles=landingForm.elements.gallery_files.files;
+          const galleryPaths=(values.gallery_json||'').split(/\r?\n/).map(path=>path.trim()).filter(Boolean);
+          if(galleryPaths.length+galleryFiles.length>30)throw Error('Die Galerie darf höchstens 30 Bilder enthalten.');
+
+          const characteristics=[
+            values.characteristic1,
+            values.characteristic2,
+            values.characteristic3,
+            values.characteristic4
+          ].map(value=>(value||'').trim());
+
+          if(characteristics.some(value=>!value))throw Error('Bitte füllen Sie alle vier Eigenschaften aus.');
+
+          for(const file of galleryFiles){
+            if(!file.size)continue;
+            const uploadForm=new FormData();
+            uploadForm.append('image',file);
+            uploadForm.append('alt_text','Rassen-Landingpage – Galerie');
+            const uploaded=await request('/admin/media/upload',{method:'POST',body:uploadForm});
+            galleryPaths.push(uploaded.media.file_path);
+          }
+
+          const payload={
+            main_heading:values.main_heading,
+            sub_heading:values.sub_heading,
+            description:values.description,
+            care_information:values.care_information,
+            characteristics,
+            price:values.price===''?null:Number(values.price),
+            colour:values.colour,
+            gallery_json:galleryPaths
+          };
+
+          await request('/admin/breeds/'+encodeURIComponent(breedId)+'/landing-page',{
+            method:'PUT',
+            body:JSON.stringify(payload)
+          });
+
+          status.textContent='Landingpage erfolgreich gespeichert.';
+          landingForm.elements.gallery_files.value='';
+          landingForm.elements.gallery_json.value=galleryPaths.join('\n');
+        }catch(error){
+          status.textContent=error.message;
+        }finally{
+          button.disabled=false;
+        }
+      });
+
+      document.querySelector('#catalogue-reset').addEventListener('click',()=>{
+        catalogueForm.reset();
+        catalogueForm.elements.id.value='';
+        catalogueForm.elements.sort_order.value='0';
+        document.querySelector('#catalogue-form-title').textContent='Katalog – neue Rasse';
+        document.querySelector('#catalogue-message').textContent='';
+        showImagePreview();
+        clearLanding();
+        catalogueForm.scrollIntoView({behavior:'smooth',block:'start'});
+      });
+
+      document.querySelectorAll('[data-edit]').forEach(button=>{
+        button.addEventListener('click',async()=>{
+          await selectBreed(button.dataset.edit);
+          catalogueForm.scrollIntoView({behavior:'smooth',block:'start'});
+        });
+      });
+
+      document.querySelectorAll('[data-delete]').forEach(button=>{
+        button.addEventListener('click',async()=>{
+          const breed=breeds.find(item=>Number(item.id)===Number(button.dataset.delete));
+          if(!breed||!confirm(`Möchten Sie „${breed.name}“ wirklich löschen?`))return;
+          try{
+            await request('/admin/breeds/'+encodeURIComponent(breed.id),{method:'DELETE'});
+            await load();
+          }catch(error){
+            alert(error.message);
+          }
+        });
+      });
+
+      document.querySelector('#breed-logout').addEventListener('click',async()=>{
+        try{await request('/auth/logout',{method:'POST'});}catch{}
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+
+      if(selectedId!==null)selectBreed(selectedId);
+    }
+
+    if(localStorage.getItem(tokenKey))await load();
+    else location.replace('index.html?returnTo=breeds.html');
+  }
+
+
+  async function testimonialsManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const pageId=4;
+    const token=localStorage.getItem(tokenKey);
+
+    const fields=[["hero_title", "Hauptüberschrift", "Häufig gestellte Fragen (FAQ)", "input"], ["hero_subtitle", "Unterüberschrift", "Ihre Fragen – unsere Antworten", "input"], ["hero_intro", "Einleitung", "Die Entscheidung für einen Welpen ist etwas ganz Besonderes. Natürlich entstehen dabei viele Fragen. Hier finden Sie Antworten auf die wichtigsten Fragen rund um Ihren zukünftigen vierbeinigen Begleiter.", "textarea"], ["q1", "Frage 1", "Welche Hunderassen bieten Sie an?", "input"], ["a1", "Antwort 1", "Bei Herzheim finden Sie eine vielfältige Auswahl an Hunderassen. Entdecken Sie unsere Rasseseiten und erfahren Sie mehr über die Eigenschaften, Preise und Bedürfnisse Ihrer Lieblingsrasse.", "textarea"], ["q2", "Frage 2", "Wo befindet sich Herzheim?", "input"], ["a2", "Antwort 2", "Herzheim ist in Deutschland ansässig. Informationen zum tatsächlichen Aufenthaltsort Ihres Wunschwelpen und zu persönlichen Besuchsmöglichkeiten erhalten Sie im Rahmen Ihrer Anfrage.", "textarea"], ["q3", "Frage 3", "Wie erfahre ich, welche Welpen verfügbar sind?", "input"], ["a3", "Antwort 3", "Senden Sie uns einfach eine unverbindliche Anfrage über die entsprechende Rasseseite. Wir informieren Sie persönlich über die aktuelle Verfügbarkeit.", "textarea"], ["q4", "Frage 4", "Kann ich Geschlecht und Farbe meines Welpen auswählen?", "input"], ["a4", "Antwort 4", "Selbstverständlich können Sie uns Ihre Wünsche bezüglich Geschlecht und Farbe mitteilen. Je nach Verfügbarkeit helfen wir Ihnen gerne dabei, einen passenden Welpen zu finden.", "textarea"], ["q5", "Frage 5", "Kann ich aktuelle Bilder und Videos meines Wunschwelpen erhalten?", "input"], ["a5", "Antwort 5 – Absatz 1", "Ja. Sobald ein passender Welpe verfügbar ist, können wir Ihnen individuelle Informationen sowie aktuelle Bilder und Videos des jeweiligen Welpen zur Verfügung stellen.", "textarea"], ["a5_note", "Antwort 5 – Absatz 2", "Die Gruppenbilder auf unseren Rasseseiten dienen der Vorstellung der jeweiligen Hunderasse und zeigen nicht unbedingt aktuell verfügbare Welpen.", "textarea"], ["q6", "Frage 6", "Kann ich meinen Welpen persönlich kennenlernen?", "input"], ["a6", "Antwort 6", "Ja. Ein persönliches Kennenlernen ist ein wichtiger Bestandteil einer verantwortungsvollen Entscheidung. Gerne besprechen wir mit Ihnen die Besuchsmöglichkeiten und vereinbaren einen Termin.", "textarea"], ["q7", "Frage 7", "Wie viel kostet ein Welpe?", "input"], ["a7", "Antwort 7", "Die jeweiligen Preise finden Sie auf unseren Rasseseiten. Der endgültige Kaufpreis sowie gegebenenfalls zusätzliche Kosten werden Ihnen vor Vertragsabschluss transparent mitgeteilt.", "textarea"], ["q8", "Frage 8", "Sind die Welpen geimpft und entwurmt?", "input"], ["a8", "Antwort 8", "Der individuelle Impf- und Entwurmungsstatus richtet sich nach dem Alter und den tierärztlichen Empfehlungen für den jeweiligen Welpen. Die entsprechenden Informationen und Nachweise können Sie vor Ihrer Kaufentscheidung einsehen.", "textarea"], ["q9", "Frage 9", "Sind die Welpen gechippt?", "input"], ["a9", "Antwort 9", "Informationen zur Kennzeichnung und zum Mikrochip erhalten Sie individuell für Ihren Wunschwelpen. Entsprechende Nachweise werden Ihnen zur Prüfung zur Verfügung gestellt, sofern vorhanden.", "textarea"], ["q10", "Frage 10", "Welche Unterlagen erhalte ich?", "input"], ["a10", "Antwort 10 – Absatz 1", "Vor dem Kauf informieren wir Sie darüber, welche Gesundheitsunterlagen, tierärztlichen Nachweise und weiteren Dokumente für Ihren Wunschwelpen vorliegen.", "textarea"], ["a10_note", "Antwort 10 – Absatz 2", "Die vereinbarten Unterlagen und Leistungen werden im Kaufvertrag festgehalten.", "textarea"], ["q11", "Frage 11", "Ab welchem Alter darf mein Welpe einziehen?", "input"], ["a11", "Antwort 11", "Welpen dürfen grundsätzlich frühestens im Alter von acht Wochen von ihrer Mutter getrennt werden. Je nach Entwicklung, Gesundheitszustand und geltenden Vorschriften kann eine spätere Übergabe erforderlich sein.", "textarea"], ["q12", "Frage 12", "Wie kann ich einen Welpen reservieren?", "input"], ["a12", "Antwort 12 – Absatz 1", "Nachdem Sie Ihren Wunschwelpen kennengelernt und alle wichtigen Informationen geprüft haben, können wir die Reservierung besprechen.", "textarea"], ["a12_note", "Antwort 12 – Absatz 2", "Die Reservierungsbedingungen, der Kaufpreis und die Zahlungsmodalitäten werden schriftlich festgehalten.", "textarea"], ["q13", "Frage 13", "Welche Zahlungsmöglichkeiten gibt es?", "input"], ["a13", "Antwort 13", "Die verfügbaren Zahlungsmöglichkeiten werden Ihnen vor Vertragsabschluss mitgeteilt. Sämtliche Zahlungsbedingungen werden im schriftlichen Reservierungs- und Kaufvertrag festgehalten.", "textarea"], ["q14", "Frage 14", "Kann ich meinen Welpen persönlich abholen?", "input"], ["a14", "Antwort 14", "Ja. Eine persönliche Abholung kann nach vorheriger Terminvereinbarung organisiert werden.", "textarea"], ["q15", "Frage 15", "Ist eine Lieferung innerhalb Deutschlands möglich?", "input"], ["a15", "Antwort 15", "Bitte sprechen Sie uns auf die verfügbaren Liefermöglichkeiten an. Sofern eine tiergerechte Lieferung möglich ist, werden die Kosten, Bedingungen und der Übergabetermin vorab gemeinsam vereinbart.", "textarea"], ["q16", "Frage 16", "Was passiert, wenn mein Wunschwelpe momentan nicht verfügbar ist?", "input"], ["a16", "Antwort 16", "Gerne können Sie uns Ihre Wünsche mitteilen. Sobald ein passender Welpe verfügbar ist, können wir Sie auf Wunsch darüber informieren.", "textarea"], ["q17", "Frage 17", "Kann ich auch als Ersthundebesitzer einen Welpen bei Herzheim finden?", "input"], ["a17", "Antwort 17 – Absatz 1", "Natürlich. Auch wenn Sie bisher noch keinen Hund hatten, freuen wir uns über Ihre Anfrage.", "textarea"], ["a17_note", "Antwort 17 – Absatz 2", "Wichtig ist, dass Sie sich ausreichend über die Bedürfnisse Ihrer gewünschten Hunderasse informieren und bereit sind, Ihrem neuen Familienmitglied Zeit, Liebe und Aufmerksamkeit zu schenken.", "textarea"], ["q18", "Frage 18", "Kann ich mich nach der Übergabe weiterhin an Herzheim wenden?", "input"], ["a18", "Antwort 18", "Auch nach der Übergabe können Sie sich bei Fragen gerne an uns wenden. Schließlich beginnt mit dem Einzug Ihres Welpen ein ganz neues Kapitel in Ihrem Leben.", "textarea"], ["cta_heading", "Abschlussüberschrift", "Haben Sie noch Fragen?", "input"], ["cta_text_1", "Abschlusstext – Absatz 1", "Jede Familie ist einzigartig, und manchmal lassen sich nicht alle Fragen auf einer Webseite beantworten.", "textarea"], ["cta_text_2", "Abschlusstext – Absatz 2", "Zögern Sie nicht, uns persönlich zu kontaktieren. Wir freuen uns darauf, Sie kennenzulernen und Sie auf dem Weg zu Ihrem neuen Familienmitglied zu begleiten.", "textarea"], ["cta_signature", "Herzheim-Signatur", "Herzheim – Wo Herzen ein Zuhause finden.", "input"]];
+    const key=name=>`faq.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Häufig gestellte Fragen (FAQ)','FAQ-Seite in der Datenbank verwalten.');
+      return;
+    }
+    async function load(){
+      if(!localStorage.getItem(tokenKey)){
+        location.replace('index.html?returnTo=faq.html');
+        return;
+      }
+      try{
+        const listing=await request('/admin/pages?search=faq&page=1&limit=100');
+        const page=(listing.pages||[]).find(item=>String(item.slug||'').toLowerCase()==='faq');
+        if(!page)throw Error('Die FAQ-Seite mit dem Slug „faq“ wurde nicht gefunden.');
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=faq.html');
+          return;
+        }
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="faq-retry">Erneut versuchen</button></section>`,'Häufig gestellte Fragen (FAQ)','FAQ-Seite in der Datenbank verwalten.');
+        document.querySelector('#faq-retry').addEventListener('click',load);
+      }
+    }
+    function render(page,sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const controls=fields.map(([name,label,defaultValue,type])=>{
+        const section=byKey.get(key(name));
+        const value=section?.content??defaultValue;
+        const control=type==='textarea'
+          ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+          : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+        return `<label class="content-field">${label}${control}</label>`;
+      }).join('');
+      const content=`<section class="editor-intro"><span>?</span><div><strong>Häufig gestellte Fragen – Datenbankverwaltung</strong><p>Bearbeiten Sie die Einleitung, alle 18 Fragen und Antworten sowie den abschließenden Kontaktbereich.</p></div><button class="preview-link" id="faq-logout" type="button">Abmelden</button></section>
+        <form id="faq-sections"><section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>Häufig gestellte Fragen (FAQ) und Kontaktbereich</h2></div><p>${fields.length} Felder</p></div><div class="content-list">${controls}</div></section>
+        <section class="editor-section"><p id="faq-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'Häufig gestellte Fragen')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section></form>`;
+      shell(content,'Häufig gestellte Fragen','Fragen und Antworten der FAQ-Seite bearbeiten.');
+      document.querySelector('#faq-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+      document.querySelector('#faq-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#faq-save-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={section_title:label,content:String(values[name]??'').trim(),sort_order:300+i};
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${page.id}/sections`,{method:'POST',body:JSON.stringify({...payload,section_key:key(name)})});
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle FAQ-Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Änderungen speichern';
+        }
+      });
+    }
+    await load();
+  }
+
+
+  async function healthManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const groups=[
+      ['HERO-BEREICH',[
+        ['hero_title','Hauptüberschrift','Gesundheit & Verantwortung','input'],
+        ['hero_subtitle','Unterüberschrift','Weil jedes kleine Leben zählt','input'],
+        ['hero_intro_1','Einleitung 1','Bei Herzheim glauben wir, dass jeder Welpe einen gesunden Start ins Leben, ein liebevolles Umfeld und eine Familie verdient, die ihn ein Leben lang umsorgt und liebt.','textarea'],
+        ['hero_intro_2','Einleitung 2','Einen Welpen in sein Zuhause aufzunehmen, ist ein wunderschönes Erlebnis, das jedoch auch mit Verantwortung verbunden ist. Diese Verantwortung beginnt lange bevor Ihr Welpe bei Ihnen einzieht.','textarea']
+      ]],
+      ['GESUNDHEIT STEHT AN ERSTER STELLE',[
+        ['health_heading','Überschrift','Gesundheit steht an erster Stelle','input'],
+        ['health_p1','Absatz 1','Die Gesundheit und das Wohlbefinden eines Welpen sollten immer Vorrang vor Aussehen, Farbe oder Größe haben.','textarea'],
+        ['health_p2','Absatz 2','Wir legen großen Wert auf die Bedeutung tierärztlicher Untersuchungen, altersgerechter Impfungen, Entwurmungen und einer nachvollziehbaren Gesundheitsdokumentation.','textarea'],
+        ['health_p3','Absatz 3','Bevor Sie Ihren Welpen in Ihrem Zuhause willkommen heißen, sollten Sie die Möglichkeit haben, seine individuellen Gesundheitsunterlagen einzusehen und alle Fragen zu seiner Pflege und Entwicklung zu klären.','textarea']
+      ]],
+      ['EIN LIEBEVOLLER START INS LEBEN',[
+        ['start_heading','Überschrift','Ein liebevoller Start ins Leben','input'],
+        ['start_p1','Absatz 1','Die ersten Lebenswochen eines Welpen sind entscheidend für seine weitere Entwicklung.','textarea'],
+        ['start_p2','Absatz 2','Liebevoller Kontakt zu Menschen, artgerechte Ernährung, eine saubere Umgebung, ausreichend Ruhe und frühzeitige Sozialisierung schaffen die Grundlage für einen selbstbewussten und glücklichen Begleiter.','textarea'],
+        ['start_p3','Absatz 3','Jeder Welpe verdient Geduld, Aufmerksamkeit und Geborgenheit, während er die Welt um sich herum entdeckt.','textarea']
+      ]],
+      ['VERANTWORTUNGSVOLLE HUNDEZUCHT',[
+        ['breeding_heading','Überschrift','Verantwortungsvolle Hundezucht','input'],
+        ['breeding_p1','Absatz 1','Wir glauben, dass verantwortungsvolle Hundezucht mit dem Respekt vor der Gesundheit und dem Wohlbefinden der Welpen und ihrer Elterntiere beginnt.','textarea'],
+        ['breeding_p2','Absatz 2','Gesundheit, Charakter und Lebensqualität sollten stets wichtiger sein als das äußere Erscheinungsbild. Informationen zur Gesundheit der Elterntiere sowie rassetypische Gesundheitsaspekte gehören zu einer verantwortungsvollen Kaufentscheidung.','textarea']
+      ]],
+      ['DAS RICHTIGE ZUHAUSE FINDEN',[
+        ['home_heading','Überschrift','Das richtige Zuhause finden','input'],
+        ['home_p1','Absatz 1','Für uns geht es nicht einfach darum, einen Welpen zu vermitteln. Es geht darum, die richtige Familie für ihn zu finden.','textarea'],
+        ['home_p2','Absatz 2','Deshalb interessieren wir uns für Ihren Lebensstil, Ihre Erfahrungen mit Hunden und Ihre persönlichen Vorstellungen.','textarea'],
+        ['home_p3','Absatz 3','Wir möchten, dass jede zukünftige Familie die Bedürfnisse ihrer gewählten Hunderasse versteht und sich der Verantwortung bewusst ist, die ein neues Familienmitglied mit sich bringt.','textarea']
+      ]],
+      ['EHRLICHKEIT UND TRANSPARENZ',[
+        ['transparency_heading','Überschrift','Ehrlichkeit und Transparenz','input'],
+        ['transparency_p1','Absatz 1','Vertrauen beginnt mit ehrlicher Kommunikation.','textarea'],
+        ['transparency_p2','Absatz 2','Wir ermutigen Sie, Fragen zu stellen, sich über Ihren Wunschwelpen zu informieren, relevante Gesundheitsunterlagen einzusehen und einen persönlichen Kennenlerntermin zu vereinbaren.','textarea'],
+        ['transparency_p3','Absatz 3','Die Entscheidung für einen Welpen sollte ein freudiges Erlebnis sein, begleitet von Vertrauen, Sicherheit und einem guten Gefühl.','textarea']
+      ]],
+      ['ABSCHLUSS UND KONTAKTAUFRUF',[
+        ['cta_heading','Abschlussüberschrift','Eine Verantwortung fürs Leben','input'],
+        ['cta_p1','Abschlusstext 1','Ein Welpe mag nur ein Teil Ihrer Welt sein, doch für diesen Welpen werden Sie seine ganze Welt sein.','textarea'],
+        ['cta_p2','Abschlusstext 2','Die Liebe, Fürsorge und Aufmerksamkeit, die Sie ihm schenken, werden sein Leben über viele Jahre hinweg prägen.','textarea'],
+        ['cta_p3','Abschlusstext 3','Bei Herzheim glauben wir, dass jede wundervolle Freundschaft einen verantwortungsvollen Anfang verdient.','textarea'],
+        ['cta_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+      ]]
+    ];
+    const fields=groups.flatMap(group=>group[1]);
+    const key=name=>`health-responsibility.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Gesundheit & Verantwortung','Gesundheit und Verantwortung verwalten.');
+      return;
+    }
+
+    async function load(){
+      if(!localStorage.getItem(tokenKey)){
+        location.replace('index.html?returnTo=health.html');
+        return;
+      }
+      try{
+        const listing=await request('/admin/pages?search=health-responsibility&page=1&limit=100');
+        const page=(listing.pages||[]).find(item=>String(item.slug||'').toLowerCase()==='health-responsibility');
+        if(!page){
+          shell(`<section class="editor-section">
+            <h2>Seite noch nicht in der Datenbank vorhanden</h2>
+            <p>Die öffentliche Seite ist bereits im Frontend vorhanden. Klicken Sie erst dann auf die Schaltfläche, wenn Sie den Datenbankeintrag für den Editor anlegen möchten.</p>
+            <p id="health-create-status" role="status"></p>
+            <button class="save-button" id="health-create-page" type="button">Seite jetzt erstellen</button>
+          </section>`,'Gesundheit & Verantwortung','Gesundheit und Verantwortung verwalten.');
+          document.querySelector('#health-create-page').addEventListener('click',createPage);
+          return;
+        }
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=health.html');
+          return;
+        }
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="health-retry" type="button">Erneut versuchen</button></section>`,'Gesundheit & Verantwortung','Gesundheit und Verantwortung verwalten.');
+        document.querySelector('#health-retry').addEventListener('click',load);
+      }
+    }
+
+    async function createPage(){
+      const button=document.querySelector('#health-create-page');
+      const status=document.querySelector('#health-create-status');
+      button.disabled=true;
+      button.textContent='Seite wird erstellt …';
+      try{
+        const created=await request('/admin/pages',{
+          method:'POST',
+          body:JSON.stringify({
+            title:'Gesundheit & Verantwortung',
+            slug:'health-responsibility',
+            meta_description:'Informationen zu Welpengesundheit, verantwortungsvoller Hundezucht und einem liebevollen Start ins neue Zuhause.',
+            status:'published',
+            sort_order:6
+          })
+        });
+        const page=created.page;
+        if(!page?.id)throw Error('Die Seite wurde angelegt, aber die Seiten-ID konnte nicht gelesen werden.');
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        status.textContent='Erstellen fehlgeschlagen: '+error.message;
+        button.disabled=false;
+        button.textContent='Erneut versuchen';
+      }
+    }
+
+    function render(page,sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const cards=groups.map(([heading,items])=>{
+        const controls=items.map(([name,label,defaultValue,type])=>{
+          const section=byKey.get(key(name));
+          const value=section?.content??defaultValue;
+          const control=type==='textarea'
+            ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+            : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+          return `<label class="content-field">${label}${control}</label>`;
+        }).join('');
+        return `<section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>${heading}</h2></div><p>${items.length} Felder</p></div><div class="content-list">${controls}</div></section>`;
+      }).join('');
+
+      const content=`<section class="editor-intro"><span>✚</span><div><strong>Gesundheit & Verantwortung – Datenbankverwaltung</strong><p>Bearbeiten Sie die Inhalte der öffentlichen Seite. Änderungen werden zentral gespeichert.</p></div><button class="preview-link" id="health-logout" type="button">Abmelden</button></section>
+        <form id="health-sections">${cards}
+          <section class="editor-section"><p id="health-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'Gesundheit & Verantwortung')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section>
+        </form>`;
+      shell(content,'Gesundheit & Verantwortung','Texte und Inhalte der Gesundheitsseite bearbeiten.');
+
+      document.querySelector('#health-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+
+      document.querySelector('#health-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#health-save-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={
+              section_title:label,
+              content:String(values[name]??'').trim(),
+              sort_order:200+i
+            };
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${page.id}/sections`,{
+                method:'POST',
+                body:JSON.stringify({...payload,section_key:key(name)})
+              });
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Änderungen speichern';
+        }
+      });
+    }
+
+    await load();
+  }
+
+
+  async function collectionDeliveryManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const groups=[
+      ['DER SCHÖNSTE WEG FÜHRT NACH HAUSE',[
+        ['hero_title','Hauptüberschrift','Der schönste Weg führt nach Hause','input'],
+        ['hero_intro_1','Einleitung 1','Der Tag, an dem Ihr Welpe bei Ihnen einzieht, ist der Beginn einer ganz besonderen Freundschaft. Ein Moment voller Vorfreude, Glück und unvergesslicher Emotionen.','textarea'],
+        ['hero_intro_2','Einleitung 2','Bei Herzheim möchten wir diesen besonderen Moment für Sie und Ihren neuen vierbeinigen Begleiter so angenehm wie möglich gestalten.','textarea']
+      ]],
+      ['PERSÖNLICHE ABHOLUNG',[
+        ['pickup_heading','Überschrift','Persönliche Abholung','input'],
+        ['pickup_p1','Absatz 1','Sie möchten Ihren Welpen persönlich abholen?','textarea'],
+        ['pickup_p2','Absatz 2','Gerne vereinbaren wir mit Ihnen einen passenden Termin. Bei der persönlichen Übergabe haben Sie die Möglichkeit, offene Fragen zu klären, die vereinbarten Unterlagen entgegenzunehmen und sich über die ersten Tage mit Ihrem neuen Familienmitglied zu informieren.','textarea']
+      ]],
+      ['LIEFERUNG INNERHALB DEUTSCHLANDS',[
+        ['delivery_heading','Überschrift','Lieferung innerhalb Deutschlands','input'],
+        ['delivery_p1','Absatz 1','Nicht jede Familie hat die Möglichkeit, eine längere Reise zur Abholung ihres Welpen zu unternehmen.','textarea'],
+        ['delivery_p2','Absatz 2','Deshalb können Sie uns gerne auf eine mögliche Lieferung innerhalb Deutschlands ansprechen.','textarea'],
+        ['delivery_p3','Absatz 3','Dabei stehen das Wohlbefinden, die Sicherheit und der Komfort Ihres Welpen an erster Stelle. Die Transportmöglichkeiten, Lieferkosten und der Übergabetermin werden vorab mit Ihnen abgestimmt.','textarea']
+      ]],
+      ['DAS WOHL IHRES WELPEN STEHT IM MITTELPUNKT',[
+        ['welfare_heading','Überschrift','Das Wohl Ihres Welpen steht im Mittelpunkt','input'],
+        ['welfare_p1','Absatz 1','Eine Reise in ein neues Zuhause ist für einen kleinen Welpen ein großes Erlebnis.','textarea'],
+        ['welfare_p2','Absatz 2','Deshalb sind eine geeignete Transportumgebung, ausreichend Ruhe, angemessene Versorgung und ein möglichst stressarmer Transport besonders wichtig.','textarea'],
+        ['welfare_p3','Absatz 3','Eine Übergabe erfolgt erst, wenn das Alter, der Gesundheitszustand und die Entwicklung des Welpen dies erlauben.','textarea']
+      ]],
+      ['BEREITEN SIE IHREM WELPEN EIN LIEBEVOLLES ZUHAUSE VOR',[
+        ['preparation_heading','Überschrift','Bereiten Sie Ihrem Welpen ein liebevolles Zuhause vor','input'],
+        ['preparation_intro','Einleitung','Damit sich Ihr neues Familienmitglied von Anfang an wohlfühlt, empfehlen wir Ihnen, einige Dinge vorzubereiten:','textarea'],
+        ['preparation_item_1','Checklistenpunkt 1','Einen gemütlichen Schlafplatz','input'],
+        ['preparation_item_2','Checklistenpunkt 2','Geeignete Futter- und Wassernäpfe','input'],
+        ['preparation_item_3','Checklistenpunkt 3','Altersgerechtes Welpenfutter','input'],
+        ['preparation_item_4','Checklistenpunkt 4','Ein passendes Geschirr und eine Leine','input'],
+        ['preparation_item_5','Checklistenpunkt 5','Geeignetes Welpenspielzeug','input'],
+        ['preparation_item_6','Checklistenpunkt 6','Eine sichere und ruhige Umgebung','input'],
+        ['preparation_closing','Abschlusstext','Doch das Wichtigste, was Ihr Welpe braucht, sind Ihre Zeit, Ihre Geduld und Ihre Liebe.','textarea']
+      ]],
+      ['BALD BEGINNT IHRE GEMEINSAME GESCHICHTE',[
+        ['closing_heading','Überschrift','Bald beginnt Ihre gemeinsame Geschichte','input'],
+        ['closing_p1','Absatz 1','Die schönsten Erinnerungen beginnen manchmal mit vier kleinen Pfoten, die zum ersten Mal Ihr Zuhause betreten.','textarea'],
+        ['closing_p2','Absatz 2','Wir freuen uns darauf, Sie auf diesem besonderen Weg zu begleiten.','textarea'],
+        ['closing_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+      ]]
+    ];
+    const fields=groups.flatMap(group=>group[1]);
+    const key=name=>`collection-delivery.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Abholung & Lieferung','Inhalte der Abholungs- und Lieferseite verwalten.');
+      return;
+    }
+
+    async function load(){
+      if(!localStorage.getItem(tokenKey)){
+        location.replace('index.html?returnTo=collection-delivery.html');
+        return;
+      }
+      try{
+        const listing=await request('/admin/pages?search=collection-delivery&page=1&limit=100');
+        const page=(listing.pages||[]).find(item=>String(item.slug||'').toLowerCase()==='collection-delivery');
+        if(!page){
+          shell(`<section class="editor-section">
+            <h2>Seite noch nicht in der Datenbank vorhanden</h2>
+            <p>Die öffentliche Seite ist bereits im Frontend vorhanden. Erstellen Sie jetzt den Datenbankeintrag, um die Inhalte anschließend bearbeiten zu können.</p>
+            <p id="collection-create-status" role="status"></p>
+            <button class="save-button" id="collection-create-page" type="button">Seite jetzt erstellen</button>
+          </section>`,'Abholung & Lieferung','Inhalte der Abholungs- und Lieferseite verwalten.');
+          document.querySelector('#collection-create-page').addEventListener('click',createPage);
+          return;
+        }
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=collection-delivery.html');
+          return;
+        }
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="collection-retry" type="button">Erneut versuchen</button></section>`,'Abholung & Lieferung','Inhalte der Abholungs- und Lieferseite verwalten.');
+        document.querySelector('#collection-retry').addEventListener('click',load);
+      }
+    }
+
+    async function createPage(){
+      const button=document.querySelector('#collection-create-page');
+      const status=document.querySelector('#collection-create-status');
+      button.disabled=true;
+      button.textContent='Seite wird erstellt …';
+      try{
+        const created=await request('/admin/pages',{
+          method:'POST',
+          body:JSON.stringify({
+            title:'Abholung & Lieferung',
+            slug:'collection-delivery',
+            meta_description:'Informationen zur persönlichen Abholung und möglichen Lieferung Ihres Welpen sowie zur Vorbereitung auf den Einzug.',
+            status:'published',
+            sort_order:7
+          })
+        });
+        const page=created.page;
+        if(!page?.id)throw Error('Die Seite wurde angelegt, aber die Seiten-ID konnte nicht gelesen werden.');
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        status.textContent='Erstellen fehlgeschlagen: '+error.message;
+        button.disabled=false;
+        button.textContent='Erneut versuchen';
+      }
+    }
+
+    function render(page,sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const cards=groups.map(([heading,items])=>{
+        const controls=items.map(([name,label,defaultValue,type])=>{
+          const section=byKey.get(key(name));
+          const value=section?.content??defaultValue;
+          const control=type==='textarea'
+            ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+            : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+          return `<label class="content-field">${label}${control}</label>`;
+        }).join('');
+        return `<section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>${heading}</h2></div><p>${items.length} Felder</p></div><div class="content-list">${controls}</div></section>`;
+      }).join('');
+
+      const content=`<section class="editor-intro"><span>↗</span><div><strong>Abholung & Lieferung – Datenbankverwaltung</strong><p>Bearbeiten Sie die Inhalte der öffentlichen Seite. Änderungen werden zentral gespeichert.</p></div><button class="preview-link" id="collection-logout" type="button">Abmelden</button></section>
+        <form id="collection-sections">${cards}
+          <section class="editor-section"><p id="collection-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'Abholung & Lieferung')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section>
+        </form>`;
+      shell(content,'Abholung & Lieferung','Texte und Inhalte der Abholungs- und Lieferseite bearbeiten.');
+
+      document.querySelector('#collection-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+
+      document.querySelector('#collection-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#collection-save-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={
+              section_title:label,
+              content:String(values[name]??'').trim(),
+              sort_order:200+i
+            };
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${page.id}/sections`,{
+                method:'POST',
+                body:JSON.stringify({...payload,section_key:key(name)})
+              });
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Änderungen speichern';
+        }
+      });
+    }
+
+    await load();
+  }
+
+  async function howItWorksManager(){
+    const api=window.HerzheimAPI?.baseUrl;
+    const tokenKey='herzheim_breeds_admin_token';
+    const groups=[
+      ['SO FUNKTIONIERT’S',[
+        ['hero_title','Hauptüberschrift','So funktioniert’s','input'],
+        ['hero_subtitle','Unterüberschrift','In wenigen Schritten zu Ihrem neuen Familienmitglied','input'],
+        ['intro_1','Einleitung 1','Ein Welpe ist nicht einfach nur ein Hund. Er ist ein neuer Freund, ein treuer Begleiter und ein Familienmitglied, mit dem Sie viele wunderschöne Erinnerungen schaffen werden.','textarea'],
+        ['intro_2','Einleitung 2','Bei Herzheim möchten wir Sie auf diesem besonderen Weg persönlich begleiten und Ihnen dabei helfen, eine bewusste und glückliche Entscheidung zu treffen.','textarea']
+      ]],
+      ['1. ENTDECKEN SIE IHRE LIEBLINGSRASSE',[
+        ['step1_heading','Überschrift','1. Entdecken Sie Ihre Lieblingsrasse','input'],
+        ['step1_p1','Absatz 1','Stöbern Sie durch unsere Hunderassen und entdecken Sie, welcher vierbeinige Begleiter am besten zu Ihnen, Ihrer Familie und Ihrem Lebensstil passt.','textarea']
+      ]],
+      ['2. TEILEN SIE UNS IHRE WÜNSCHE MIT',[
+        ['step2_heading','Überschrift','2. Teilen Sie uns Ihre Wünsche mit','input'],
+        ['step2_p1','Absatz 1','Haben Sie bereits eine bestimmte Vorstellung von Ihrem zukünftigen Welpen?','textarea'],
+        ['step2_p2','Absatz 2','Teilen Sie uns über unser Anfrageformular Ihre Wünsche bezüglich Geschlecht, Farbe und gegebenenfalls weiterer Eigenschaften mit. Gerne erfahren wir auch etwas über Sie und das zukünftige Zuhause Ihres Welpen.','textarea']
+      ]],
+      ['3. LERNEN SIE IHREN WUNSCHWELPEN KENNEN',[
+        ['step3_heading','Überschrift','3. Lernen Sie Ihren Wunschwelpen kennen','input'],
+        ['step3_p1','Absatz 1','Nach Ihrer Anfrage informieren wir Sie persönlich über die aktuelle Verfügbarkeit.','textarea'],
+        ['step3_p2','Absatz 2','Sollte ein passender Welpe verfügbar sein, erhalten Sie individuelle Informationen, aktuelle Bilder und Videos. Gerne beantworten wir Ihre Fragen, besprechen die Gesundheitsunterlagen und vereinbaren einen persönlichen Kennenlerntermin.','textarea']
+      ]],
+      ['4. RESERVIEREN SIE IHREN WELPEN',[
+        ['step4_heading','Überschrift','4. Reservieren Sie Ihren Welpen','input'],
+        ['step4_p1','Absatz 1','Wenn Sie sich sicher sind, dass der Welpe zu Ihnen und Ihrer Familie passt, besprechen wir gemeinsam die nächsten Schritte.','textarea'],
+        ['step4_p2','Absatz 2','Sie erhalten einen schriftlichen Reservierungs- und Kaufvertrag mit allen wichtigen Informationen, dem vereinbarten Kaufpreis sowie den Zahlungs- und Übergabebedingungen.','textarea'],
+        ['step4_p3','Absatz 3','Nehmen Sie sich ausreichend Zeit, um alle Informationen und Unterlagen zu prüfen, bevor Sie eine verbindliche Entscheidung treffen.','textarea']
+      ]],
+      ['5. ABHOLUNG ODER LIEFERUNG',[
+        ['step5_heading','Überschrift','5. Abholung oder Lieferung','input'],
+        ['step5_p1','Absatz 1','Gemeinsam vereinbaren wir einen passenden Termin für die Übergabe Ihres neuen Familienmitglieds.','textarea'],
+        ['step5_p2','Absatz 2','Sie können Ihren Welpen nach Absprache persönlich abholen oder sich über eine mögliche tiergerechte Lieferung informieren. Die jeweiligen Möglichkeiten, Kosten und Bedingungen werden vorab transparent besprochen.','textarea']
+      ]],
+      ['6. WILLKOMMEN IN IHREM NEUEN ZUHAUSE',[
+        ['step6_heading','Überschrift','6. Willkommen in Ihrem neuen Zuhause','input'],
+        ['step6_p1','Absatz 1','Endlich beginnt ein neues Kapitel voller Liebe, Freude und unvergesslicher Momente.','textarea'],
+        ['step6_p2','Absatz 2','Die ersten Tage in einem neuen Zuhause sind für einen Welpen besonders wichtig. Geben Sie Ihrem kleinen Begleiter ausreichend Zeit, Ruhe und Geborgenheit, damit er sich an seine neue Umgebung gewöhnen kann.','textarea'],
+        ['step6_p3','Absatz 3','Auch nach der Übergabe können Sie sich bei Fragen gerne an uns wenden.','textarea']
+      ]],
+      ['IHR GLÜCK BEGINNT MIT VIER KLEINEN PFOTEN',[
+        ['closing_heading','Abschlussüberschrift','Ihr Glück beginnt mit vier kleinen Pfoten','input'],
+        ['closing_p1','Absatz 1','Jede große Freundschaft beginnt mit einem kleinen ersten Schritt.','textarea'],
+        ['closing_p2','Absatz 2','Vielleicht ist jetzt der richtige Zeitpunkt, um Ihre ganz persönliche Geschichte zu beginnen.','textarea'],
+        ['closing_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
+      ]]
+    ];
+    const fields=groups.flatMap(group=>group[1]);
+    const key=name=>`so-funktionierts.html:managed:${name}`;
+    const request=async(path,options={})=>{
+      const headers={...(options.headers||{})};
+      if(!(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const token=localStorage.getItem(tokenKey);
+      if(token)headers.Authorization=`Bearer ${token}`;
+      const response=await fetch(api+path,{...options,headers});
+      const data=await response.json().catch(()=>({}));
+      if(response.status===401)localStorage.removeItem(tokenKey);
+      if(!response.ok)throw Error(data.message||'Die Anfrage ist fehlgeschlagen.');
+      return data;
+    };
+
+    if(!api){
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','So funktioniert’s','Inhalte der Ablaufseite verwalten.');
+      return;
+    }
+
+    async function load(){
+      if(!localStorage.getItem(tokenKey)){
+        location.replace('index.html?returnTo=so-funktionierts.html');
+        return;
+      }
+      try{
+        const listing=await request('/admin/pages?search=so-funktionierts&page=1&limit=100');
+        const page=(listing.pages||[]).find(item=>String(item.slug||'').toLowerCase()==='so-funktionierts');
+        if(!page){
+          shell(`<section class="editor-section">
+            <h2>Seite noch nicht in der Datenbank vorhanden</h2>
+            <p>Die öffentliche Seite ist bereits im Frontend vorhanden. Erstellen Sie jetzt den Datenbankeintrag, um die Inhalte anschließend bearbeiten zu können.</p>
+            <p id="collection-create-status" role="status"></p>
+            <button class="save-button" id="collection-create-page" type="button">Seite jetzt erstellen</button>
+          </section>`,'So funktioniert’s','Inhalte der Ablaufseite verwalten.');
+          document.querySelector('#collection-create-page').addEventListener('click',createPage);
+          return;
+        }
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        if(!localStorage.getItem(tokenKey)){
+          location.replace('index.html?returnTo=so-funktionierts.html');
+          return;
+        }
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="collection-retry" type="button">Erneut versuchen</button></section>`,'So funktioniert’s','Inhalte der Ablaufseite verwalten.');
+        document.querySelector('#collection-retry').addEventListener('click',load);
+      }
+    }
+
+    async function createPage(){
+      const button=document.querySelector('#collection-create-page');
+      const status=document.querySelector('#collection-create-status');
+      button.disabled=true;
+      button.textContent='Seite wird erstellt …';
+      try{
+        const created=await request('/admin/pages',{
+          method:'POST',
+          body:JSON.stringify({
+            title:'So funktioniert’s',
+            slug:'so-funktionierts',
+            meta_description:'Erfahren Sie, wie Sie in wenigen Schritten Ihr neues Familienmitglied bei Herzheim finden.',
+            status:'published',
+            sort_order:8
+          })
+        });
+        const page=created.page;
+        if(!page?.id)throw Error('Die Seite wurde angelegt, aber die Seiten-ID konnte nicht gelesen werden.');
+        const result=await request(`/admin/pages/${page.id}`);
+        render(page,result.sections||[]);
+      }catch(error){
+        status.textContent='Erstellen fehlgeschlagen: '+error.message;
+        button.disabled=false;
+        button.textContent='Erneut versuchen';
+      }
+    }
+
+    function render(page,sections){
+      const byKey=new Map(sections.map(section=>[section.section_key,section]));
+      const cards=groups.map(([heading,items])=>{
+        const controls=items.map(([name,label,defaultValue,type])=>{
+          const section=byKey.get(key(name));
+          const value=section?.content??defaultValue;
+          const control=type==='textarea'
+            ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
+            : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
+          return `<label class="content-field">${label}${control}</label>`;
+        }).join('');
+        return `<section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>${heading}</h2></div><p>${items.length} Felder</p></div><div class="content-list">${controls}</div></section>`;
+      }).join('');
+
+      const content=`<section class="editor-intro"><span>↗</span><div><strong>So funktioniert’s – Datenbankverwaltung</strong><p>Bearbeiten Sie die Inhalte der öffentlichen Seite. Änderungen werden zentral gespeichert.</p></div><button class="preview-link" id="collection-logout" type="button">Abmelden</button></section>
+        <form id="collection-sections">${cards}
+          <section class="editor-section"><p id="collection-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'So funktioniert’s')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section>
+        </form>`;
+      shell(content,'So funktioniert’s','Texte und Inhalte der Ablaufseite bearbeiten.');
+
+      document.querySelector('#collection-logout').addEventListener('click',()=>{
+        localStorage.removeItem(tokenKey);
+        location.replace('index.html');
+      });
+
+      document.querySelector('#collection-sections').addEventListener('submit',async event=>{
+        event.preventDefault();
+        const form=event.currentTarget;
+        const button=form.querySelector('button[type="submit"]');
+        const status=document.querySelector('#collection-save-message');
+        button.disabled=true;
+        button.textContent='Wird gespeichert …';
+        try{
+          const values=Object.fromEntries(new FormData(form));
+          for(let i=0;i<fields.length;i++){
+            const [name,label]=fields[i];
+            const section=byKey.get(key(name));
+            const payload={
+              section_title:label,
+              content:String(values[name]??'').trim(),
+              sort_order:500+i
+            };
+            if(section){
+              await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
+            }else{
+              const created=await request(`/admin/pages/${page.id}/sections`,{
+                method:'POST',
+                body:JSON.stringify({...payload,section_key:key(name)})
+              });
+              byKey.set(key(name),{id:created.section_id,section_key:key(name)});
+            }
+          }
+          status.textContent='Alle Inhalte wurden erfolgreich in der Datenbank gespeichert.';
+          broadcast();
+        }catch(error){
+          status.textContent='Speichern fehlgeschlagen: '+error.message;
+        }finally{
+          button.disabled=false;
+          button.textContent='Änderungen speichern';
+        }
+      });
+    }
+
+    await load();
+  }
+
+  if(current?.file==='index.html') homepageManager(); else if(current?.file==='available-breeds.html') breedsManager(); else if(current?.file==='testimonials.html') testimonialsManager(); else if(current?.file==='contact.html') contactManager(); else if(current?.file==='services.html') processManager(); else if(current?.file==='faq.html') faqManager(); else if(current?.file==='health-responsibility.html') healthManager(); else if(current?.file==='collection-delivery.html') collectionDeliveryManager(); else if(current?.file==='so-funktionierts.html') howItWorksManager(); else if(current) editor(); else if(view==='settings') settings(); else dashboard();
+})();

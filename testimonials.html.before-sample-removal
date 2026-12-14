@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Authentische und freigegebene Kundenstimmen über Herzheim."><meta name="theme-color" content="#254b3a">
+<title>Erfahrungen | Herzheim</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/site.css"><script src="js/api.js" defer></script><script src="js/site.js" defer></script>
+</head>
+<body>
+<a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
+<div class="announcement">
+    <div class="container announcement-inner">
+        <span><i>✦</i> Ein Hund ist Familienmitglied – wir nehmen uns Zeit für die richtige Entscheidung.</span>
+        <a href="contact.html">Persönlich beraten lassen <b>→</b></a></div></div>
+<header class="site-header"><div class="container nav-wrap">
+<a class="brand" href="index.html" aria-label="Herzheim Startseite"><span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 27c-6.5 0-12 4.1-12 9.2 0 4 3.6 6.3 7.2 5.2 3.1-1 6.5-1 9.6 0 3.6 1.1 7.2-1.2 7.2-5.2C36 31.1 30.5 27 24 27Z"/><ellipse cx="11" cy="19" rx="4.6" ry="6" transform="rotate(-24 11 19)"/><ellipse cx="22" cy="12" rx="4.6" ry="6"/><ellipse cx="34" cy="15" rx="4.6" ry="6" transform="rotate(22 34 15)"/></svg></span><span class="brand-copy"><strong>Herzheim</strong><small>Mit Herz. Mit Verantwortung.</small></span></a>
+<button class="menu-toggle" aria-label="Menü öffnen" aria-expanded="false" aria-controls="primary-nav"><span></span><span></span><span></span></button>
+<nav class="nav-links" id="primary-nav" aria-label="Hauptnavigation"><a href="index.html" class="">Startseite</a><a href="about-us.html" class="">Über uns</a><a href="available-breeds.html" class="">Unsere Hunderassen</a><a href="testimonials.html" class="active">Kundenstimmen</a><a href="blog.html" class="">Blog</a><a href="services.html" class="">Unser Ablauf</a><a href="faq.html" class="">FAQ</a><div class="nav-more"><button class="nav-more-toggle" type="button" aria-expanded="false" aria-haspopup="true">More <span class="more-chevron" aria-hidden="true">▾</span></button><div class="nav-more-menu"><a href="health-responsibility.html" class="">Gesundheit &amp; Verantwortung</a><a href="collection-delivery.html" class="">Abholung &amp; Lieferung</a>
+          <a href="so-funktionierts.html">So funktioniert’s</a></div></div><a href="contact.html" class="">Kontakt</a></nav>
+<a class="nav-cta" href="contact.html">Welpen anfragen <span>→</span></a>
+</div></header>
+<main id="inhalt">
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow" data-cms-key="testimonials.html:managed:hero_eyebrow">Kundenstimmen</p>
+    <h1 data-cms-key="testimonials.html:managed:hero_title">Kundenstimmen</h1>
+    <div class="breadcrumbs"><a href="index.html">Startseite</a><span>›</span><span>Kundenstimmen</span></div>
+  </div>
+</section>
+<section class="section">
+  <div class="container">
+    <div class="section-heading center">
+      <h2 data-cms-key="testimonials.html:managed:section_heading">Glückliche Familien. Wunderschöne Geschichten.</h2>
+      <p data-cms-key="testimonials.html:managed:intro">Jeder Welpe hat seine eigene Geschichte. Mit dem Einzug eines neuen vierbeinigen Familienmitglieds beginnt ein neues Kapitel voller Liebe, Freude und unvergesslicher Momente.</p>
+      <p class="testimonial-disclaimer" data-cms-key="testimonials.html:managed:disclaimer">Musterbewertungen – ausschließlich zur Gestaltung der Webseite, keine echten Kundenbewertungen.</p>
+    </div>
+    <div class="testimonial-grid" id="sample-testimonials">
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_1_quote">„Unser kleiner Milo hat so viel Freude in unser Zuhause gebracht. Es ist wunderschön zu sehen, wie unsere Kinder mit ihm aufwachsen. Wir können uns ein Familienleben ohne ihn gar nicht mehr vorstellen.“</blockquote>
+        <div class="review-author"><span>J</span><div><strong data-cms-key="testimonials.html:managed:sample_1_author">Julia M. – Golden Retriever</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_2_quote">„Wir haben jahrelang darüber nachgedacht, einen Hund aufzunehmen. Seit Bruno bei uns ist, fragen wir uns, warum wir so lange gewartet haben. Er ist mittlerweile mein liebster Spaziergangspartner.“</blockquote>
+        <div class="review-author"><span>T</span><div><strong data-cms-key="testimonials.html:managed:sample_2_author">Thomas B. – Labrador Retriever</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_3_quote">„Da es mein erster Hund ist, hatte ich anfangs viele Fragen und Unsicherheiten. Meine kleine Luna hat meinen Alltag komplett verändert. Sie ist das Schönste, was mir seit Langem passiert ist.“</blockquote>
+        <div class="review-author"><span>S</span><div><strong data-cms-key="testimonials.html:managed:sample_3_author">Sabrina K. – Maltipoo</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_4_quote">„Wir haben uns einen liebevollen Familienhund gewünscht. Mit Balou haben wir einen ganz besonderen Begleiter gefunden. Besonders unsere Kinder haben ihn sofort ins Herz geschlossen.“</blockquote>
+        <div class="review-author"><span>M</span><div><strong data-cms-key="testimonials.html:managed:sample_4_author">Michael S. – Berner Sennenhund</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_5_quote">„Ich hätte niemals gedacht, dass ein so kleiner Hund so viel Freude in mein Leben bringen kann. Emma begleitet mich überallhin. Nach Hause zu kommen, ist jetzt der schönste Moment meines Tages.“</blockquote>
+        <div class="review-author"><span>K</span><div><strong data-cms-key="testimonials.html:managed:sample_5_author">Katharina W. – Toypudel</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_6_quote">„Unser kleiner Oscar ist einfach wunderbar. Er bringt uns jeden Tag zum Lachen und hat eine unglaubliche Persönlichkeit. Die Entscheidung für einen Hund war für uns genau richtig.“</blockquote>
+        <div class="review-author"><span>A</span><div><strong data-cms-key="testimonials.html:managed:sample_6_author">Andreas H. – Zwergschnauzer</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_7_quote">„Nach dem Verlust unseres früheren Hundes wussten wir lange nicht, ob wir wieder bereit für einen neuen Begleiter waren. Unsere kleine Bella hat uns gezeigt, wie schön es ist, sein Herz erneut zu öffnen.“</blockquote>
+        <div class="review-author"><span>M</span><div><strong data-cms-key="testimonials.html:managed:sample_7_author">Melanie F. – Cavalier King Charles Spaniel</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_8_quote">„Wir sind eine sehr aktive Familie und haben uns einen Hund gewünscht, der unsere Abenteuer mit uns teilt. Rocky ist mittlerweile bei fast jeder Unternehmung dabei. Er gehört einfach zu uns.“</blockquote>
+        <div class="review-author"><span>S</span><div><strong data-cms-key="testimonials.html:managed:sample_8_author">Stefan R. – Australian Shepherd</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_9_quote">„Unser Teddy ist zwar klein, aber seine Persönlichkeit erfüllt das ganze Haus. Mit ihm beginnt jeder Morgen mit einem Lächeln. Wir sind unglaublich glücklich, ihn bei uns zu haben.“</blockquote>
+        <div class="review-author"><span>N</span><div><strong data-cms-key="testimonials.html:managed:sample_9_author">Nicole L. – Zwergspitz</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_10_quote">„Wir haben uns monatelang über verschiedene Hunderassen informiert. Mit Nala ist so viel Wärme und Freude in unser Zuhause eingezogen. Sie ist aus unserem Alltag nicht mehr wegzudenken.“</blockquote>
+        <div class="review-author"><span>C</span><div><strong data-cms-key="testimonials.html:managed:sample_10_author">Claudia P. – Lagotto Romagnolo</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_11_quote">„Eigentlich wollten wir schon seit Jahren einen Dackel haben. Unser kleiner Emil hat uns vom ersten Moment an verzaubert. Manchmal ist er etwas stur, aber genau das macht ihn so liebenswert.“</blockquote>
+        <div class="review-author"><span>F</span><div><strong data-cms-key="testimonials.html:managed:sample_11_author">Familie Hoffmann – Dackel</strong></div></div>
+      </article>
+      <article class="testimonial-card">
+        <blockquote data-cms-key="testimonials.html:managed:sample_12_quote">„Seit unsere Kinder ausgezogen sind, war es bei uns zu Hause ziemlich ruhig geworden. Mit unserer kleinen Lotti ist wieder Leben eingekehrt. Sie schenkt uns jeden Tag so viel Liebe und Freude.“</blockquote>
+        <div class="review-author"><span>M</span><div><strong data-cms-key="testimonials.html:managed:sample_12_author">Martina und Daniel – Havaneser</strong></div></div>
+      </article>
+    </div>
+  </div>
+</section>
+<section class="section section-soft" id="approved-testimonials-section" hidden>
+  <div class="container">
+    <div class="section-heading center"><h2>Weitere freigegebene Kundenstimmen</h2></div>
+    <div class="testimonial-grid" id="public-testimonials"></div>
+  </div>
+</section>
+<section class="section section-soft">
+  <div class="container split-section">
+    <div class="split-copy">
+      <h2 data-cms-key="testimonials.html:managed:closing_heading">Vielleicht beginnt hier auch Ihre Geschichte</h2>
+      <p data-cms-key="testimonials.html:managed:closing_text_1">Jede wundervolle Freundschaft beginnt mit einem kleinen ersten Schritt.</p>
+      <p data-cms-key="testimonials.html:managed:closing_text_2">Entdecken Sie unsere Hunderassen und finden Sie heraus, welcher vierbeinige Begleiter am besten zu Ihnen und Ihrem Leben passt.</p>
+      <p data-cms-key="testimonials.html:managed:closing_signature"><strong>Herzheim – Wo Herzen ein Zuhause finden.</strong></p>
+      <a class="btn btn-primary" href="available-breeds.html" data-cms-key="testimonials.html:managed:cta_breeds">Unsere Hunderassen entdecken</a>
+      <a class="btn btn-secondary" href="contact.html?subject=Meine%20Erfahrung" data-cms-key="testimonials.html:managed:cta_share">Ihre Erfahrungen mit uns teilen</a>
+    </div>
+    <div class="split-image">
+      <img src="https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=1100&q=85" alt="Mensch streichelt liebevoll einen Hund">
+    </div>
+  </div>
+</section>
+</main>
+<footer class="site-footer"><div class="container footer-main">
+<div class="footer-brand"><a class="brand" href="index.html"><span class="brand-mark"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 27c-6.5 0-12 4.1-12 9.2 0 4 3.6 6.3 7.2 5.2 3.1-1 6.5-1 9.6 0 3.6 1.1 7.2-1.2 7.2-5.2C36 31.1 30.5 27 24 27Z"/><ellipse cx="11" cy="19" rx="4.6" ry="6" transform="rotate(-24 11 19)"/><ellipse cx="22" cy="12" rx="4.6" ry="6"/><ellipse cx="34" cy="15" rx="4.6" ry="6" transform="rotate(22 34 15)"/></svg></span><span class="brand-copy"><strong>Herzheim</strong><small>Mit Herz. Mit Verantwortung.</small></span></a><p data-cms-key="testimonials.html:p:7">Ein guter Start ins gemeinsame Leben beginnt mit Zeit, ehrlicher Information und dem Wohl des Hundes an erster Stelle.</p><a class="footer-contact-link" href="contact.html">Wir freuen uns auf Ihre Nachricht <b>→</b></a></div>
+<div><h3 data-cms-key="testimonials.html:h3:0">Entdecken</h3><a href="index.html">Startseite</a><a href="about-us.html">Über uns</a><a href="available-breeds.html">Unsere Hunderassen</a><a href="testimonials.html">Kundenstimmen</a></div>
+<div><h3 data-cms-key="testimonials.html:h3:1">Service & Kontakt</h3><a href="services.html">Unser Ablauf</a><a href="contact.html">Kontakt & Anfrage</a><a href="privacy-policy.html">Datenschutz</a><a href="mailto:kontakt@herzhiem.de">kontakt@herzhiem.de</a></div>
+<div class="footer-note"><h3 data-cms-key="testimonials.html:h3:2">Unser Versprechen</h3><p data-cms-key="testimonials.html:p:8">Keine übereilten Entscheidungen. Keine anonymen Versprechen. Wir möchten, dass Mensch und Hund langfristig zusammenpassen.</p><span class="footer-paw">✦</span></div>
+</div><div class="container footer-bottom"><span>© <span data-year></span> Herzheim</span><span>Mit Herz. Mit Verantwortung. <a href="privacy-policy.html">Datenschutz</a></span></div></footer>
+<div class="translate-panel" aria-hidden="true"><div class="translate-heading"><span>Sprache</span><small>Language</small></div><div class="language-options" role="group" aria-label="Sprache auswählen"><button type="button" data-language="de" class="is-active"><span>DE</span><strong>Deutsch</strong><small>Deutschland · Österreich · Schweiz</small></button><button type="button" data-language="en"><span>EN</span><strong>English</strong><small>Deutschsprachige Website übersetzen</small></button><button type="button" data-language="fr"><span>FR</span><strong>Français</strong><small>Traduire le site web</small></button></div><div id="google_translate_element" hidden></div></div>
+<button class="float-btn translate" type="button" aria-label="Sprache auswählen" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h10M9 3v2m2 0c-.5 4-3 7-6 9m1-6c1 2 3 4 5 5m2 8 4.2-11 4.2 11m-7-3h5.6"/></svg></button>
+<a class="float-btn whatsapp" href="https://wa.me/4915786971847" target="_blank" rel="noopener" aria-label="WhatsApp kontaktieren"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a8 8 0 0 1-11.8 7L4 20l1.5-4A8 8 0 1 1 20 11.5Z"/><path d="M9 8.5c.5 2.3 2.2 4 4.5 4.5l1.2-1.2 2 1c-.3 1.6-1.4 2.3-2.8 2.1-3.7-.6-6.5-3.4-7.1-7.1-.2-1.4.5-2.5 2.1-2.8l1 2Z"/></svg></a>
+<script>function googleTranslateElementInit(){new google.translate.TranslateElement({pageLanguage:'de',includedLanguages:'de,en,fr',layout:google.translate.TranslateElement.InlineLayout.HORIZONTAL,autoDisplay:false},'google_translate_element')}</script><script src="https://translate.google.com/translate_a/element.js?cb=googleTranslateElementInit" async></script>
+<script src="js/site-cms.js" defer></script>
+</body></html>

@@ -11,7 +11,7 @@
     {file:'health-responsibility.html',label:'Gesundheit & Verantwortung',icon:'✚',admin:'health.html',note:'Gesundheit, Wohlbefinden und verantwortungsvolle Entscheidungen'},
     {file:'collection-delivery.html',label:'Abholung & Lieferung',icon:'↗',admin:'collection-delivery.html',note:'Persönliche Abholung und Lieferung Ihres Welpen'},
     {file:'so-funktionierts.html',label:'So funktioniert’s',icon:'→',admin:'so-funktionierts.html',note:'Die sechs Schritte bis zum neuen Familienmitglied'},
-    {file:'faq.html',label:'Häufige Fragen',icon:'?',admin:'faq.html',note:'Fragen und Antworten'},
+    {file:'faq.html',label:'Häufig gestellte Fragen',icon:'?',admin:'faq.html',note:'Fragen und Antworten'},
     {file:'contact.html',label:'Kontakt',icon:'✉',admin:'contact.html',note:'Kontakttexte und Kontaktbilder'},
     {file:'privacy-policy.html',label:'Datenschutz',icon:'◌',admin:'privacy.html',note:'Datenschutzhinweise und Rechtstexte'}
   ];
@@ -494,50 +494,10 @@
   async function testimonialsManager(){
     const api=window.HerzheimAPI?.baseUrl;
     const tokenKey='herzheim_breeds_admin_token';
-    const pageId=4;
     const token=localStorage.getItem(tokenKey);
 
-    const fields=[
-      ['hero_eyebrow','Hero – kleine Überschrift','Kundenstimmen','input'],
-      ['hero_title','Hero – Hauptüberschrift','Kundenstimmen','input'],
-      ['section_heading','Überschrift der Kundenstimmen','Glückliche Familien. Wunderschöne Geschichten.','input'],
-      ['intro','Einleitung','Jeder Welpe hat seine eigene Geschichte. Mit dem Einzug eines neuen vierbeinigen Familienmitglieds beginnt ein neues Kapitel voller Liebe, Freude und unvergesslicher Momente.','textarea'],
-      ['disclaimer','Hinweis zu den Musterbewertungen','Musterbewertungen – ausschließlich zur Gestaltung der Webseite, keine echten Kundenbewertungen.','textarea'],
-      ['sample_1_author','Bewertung 1 – Name und Hunderasse','Julia M. – Golden Retriever','input'],
-      ['sample_1_quote','Bewertung 1 – Text','„Unser kleiner Milo hat so viel Freude in unser Zuhause gebracht. Es ist wunderschön zu sehen, wie unsere Kinder mit ihm aufwachsen. Wir können uns ein Familienleben ohne ihn gar nicht mehr vorstellen.“','textarea'],
-      ['sample_2_author','Bewertung 2 – Name und Hunderasse','Thomas B. – Labrador Retriever','input'],
-      ['sample_2_quote','Bewertung 2 – Text','„Wir haben jahrelang darüber nachgedacht, einen Hund aufzunehmen. Seit Bruno bei uns ist, fragen wir uns, warum wir so lange gewartet haben. Er ist mittlerweile mein liebster Spaziergangspartner.“','textarea'],
-      ['sample_3_author','Bewertung 3 – Name und Hunderasse','Sabrina K. – Maltipoo','input'],
-      ['sample_3_quote','Bewertung 3 – Text','„Da es mein erster Hund ist, hatte ich anfangs viele Fragen und Unsicherheiten. Meine kleine Luna hat meinen Alltag komplett verändert. Sie ist das Schönste, was mir seit Langem passiert ist.“','textarea'],
-      ['sample_4_author','Bewertung 4 – Name und Hunderasse','Michael S. – Berner Sennenhund','input'],
-      ['sample_4_quote','Bewertung 4 – Text','„Wir haben uns einen liebevollen Familienhund gewünscht. Mit Balou haben wir einen ganz besonderen Begleiter gefunden. Besonders unsere Kinder haben ihn sofort ins Herz geschlossen.“','textarea'],
-      ['sample_5_author','Bewertung 5 – Name und Hunderasse','Katharina W. – Toypudel','input'],
-      ['sample_5_quote','Bewertung 5 – Text','„Ich hätte niemals gedacht, dass ein so kleiner Hund so viel Freude in mein Leben bringen kann. Emma begleitet mich überallhin. Nach Hause zu kommen, ist jetzt der schönste Moment meines Tages.“','textarea'],
-      ['sample_6_author','Bewertung 6 – Name und Hunderasse','Andreas H. – Zwergschnauzer','input'],
-      ['sample_6_quote','Bewertung 6 – Text','„Unser kleiner Oscar ist einfach wunderbar. Er bringt uns jeden Tag zum Lachen und hat eine unglaubliche Persönlichkeit. Die Entscheidung für einen Hund war für uns genau richtig.“','textarea'],
-      ['sample_7_author','Bewertung 7 – Name und Hunderasse','Melanie F. – Cavalier King Charles Spaniel','input'],
-      ['sample_7_quote','Bewertung 7 – Text','„Nach dem Verlust unseres früheren Hundes wussten wir lange nicht, ob wir wieder bereit für einen neuen Begleiter waren. Unsere kleine Bella hat uns gezeigt, wie schön es ist, sein Herz erneut zu öffnen.“','textarea'],
-      ['sample_8_author','Bewertung 8 – Name und Hunderasse','Stefan R. – Australian Shepherd','input'],
-      ['sample_8_quote','Bewertung 8 – Text','„Wir sind eine sehr aktive Familie und haben uns einen Hund gewünscht, der unsere Abenteuer mit uns teilt. Rocky ist mittlerweile bei fast jeder Unternehmung dabei. Er gehört einfach zu uns.“','textarea'],
-      ['sample_9_author','Bewertung 9 – Name und Hunderasse','Nicole L. – Zwergspitz','input'],
-      ['sample_9_quote','Bewertung 9 – Text','„Unser Teddy ist zwar klein, aber seine Persönlichkeit erfüllt das ganze Haus. Mit ihm beginnt jeder Morgen mit einem Lächeln. Wir sind unglaublich glücklich, ihn bei uns zu haben.“','textarea'],
-      ['sample_10_author','Bewertung 10 – Name und Hunderasse','Claudia P. – Lagotto Romagnolo','input'],
-      ['sample_10_quote','Bewertung 10 – Text','„Wir haben uns monatelang über verschiedene Hunderassen informiert. Mit Nala ist so viel Wärme und Freude in unser Zuhause eingezogen. Sie ist aus unserem Alltag nicht mehr wegzudenken.“','textarea'],
-      ['sample_11_author','Bewertung 11 – Name und Hunderasse','Familie Hoffmann – Dackel','input'],
-      ['sample_11_quote','Bewertung 11 – Text','„Eigentlich wollten wir schon seit Jahren einen Dackel haben. Unser kleiner Emil hat uns vom ersten Moment an verzaubert. Manchmal ist er etwas stur, aber genau das macht ihn so liebenswert.“','textarea'],
-      ['sample_12_author','Bewertung 12 – Name und Hunderasse','Martina und Daniel – Havaneser','input'],
-      ['sample_12_quote','Bewertung 12 – Text','„Seit unsere Kinder ausgezogen sind, war es bei uns zu Hause ziemlich ruhig geworden. Mit unserer kleinen Lotti ist wieder Leben eingekehrt. Sie schenkt uns jeden Tag so viel Liebe und Freude.“','textarea'],
-      ['closing_heading','Abschluss – Überschrift','Vielleicht beginnt hier auch Ihre Geschichte','input'],
-      ['closing_text_1','Abschluss – Absatz 1','Jede wundervolle Freundschaft beginnt mit einem kleinen ersten Schritt.','textarea'],
-      ['closing_text_2','Abschluss – Absatz 2','Entdecken Sie unsere Hunderassen und finden Sie heraus, welcher vierbeinige Begleiter am besten zu Ihnen und Ihrem Leben passt.','textarea'],
-      ['closing_signature','Abschluss – Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input'],
-      ['cta_breeds','Schaltfläche – Hunderassen','Unsere Hunderassen entdecken','input'],
-      ['cta_share','Schaltfläche – Erfahrungen teilen','Ihre Erfahrungen mit uns teilen','input']
-    ];
-    const key=name=>`testimonials.html:managed:${name}`;
-
     if(!api){
-      shell('<p class="empty">API-Konfiguration wurde nicht geladen.</p>','Kundenstimmen','Kundenstimmen verwalten.');
+      shell('<p class="empty">API-Konfiguration wurde nicht geladen.</p>','Erfahrungen','Kundenstimmen verwalten.');
       return;
     }
     if(!token){
@@ -548,11 +508,10 @@
     let testimonials=[];
     let selectedId=null;
     let activeFilter='all';
-    let pageSections=[];
 
     const request=async(path,options={})=>{
-      const headers={...(options.headers||{}),'Authorization':`Bearer ${localStorage.getItem(tokenKey)}`};
-      if(options.body && !(options.body instanceof FormData))headers['Content-Type']='application/json';
+      const headers={...(options.headers||{}),'Authorization':`Bearer ${token}`};
+      if(options.body && !(options.body instanceof FormData)) headers['Content-Type']='application/json';
       const response=await fetch(api+path,{...options,headers});
       const data=await response.json().catch(()=>({}));
       if(!response.ok){
@@ -569,16 +528,6 @@
     const statusClass=status=>({pending:'pending',approved:'approved',rejected:'rejected'}[status]||'');
 
     function render(){
-      const byKey=new Map(pageSections.map(section=>[section.section_key,section]));
-      const cards=fields.map(([name,label,defaultValue,type])=>{
-        const section=byKey.get(key(name));
-        const value=section?.content??defaultValue;
-        const control=type==='textarea'
-          ? `<textarea name="${name}" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px">${esc(value)}</textarea>`
-          : `<input name="${name}" value="${esc(value)}" style="display:block;width:100%;padding:10px;margin-top:7px">`;
-        return `<label class="content-field">${label}${control}</label>`;
-      }).join('');
-
       const rows=testimonials.map(item=>`
         <article class="content-field" style="margin-bottom:14px">
           <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
@@ -597,23 +546,11 @@
 
       const content=`
         <section class="editor-intro">
-          <span>☆</span><div><strong>Kundenstimmen – Seiteninhalte</strong>
-          <p>Bearbeiten Sie die Mustertexte und Seitentexte. Diese Inhalte sind klar als Musterbewertungen gekennzeichnet und werden getrennt von echten freigegebenen Kundenbewertungen gespeichert.</p></div>
-        </section>
-        <form id="testimonial-page-form">
-          <section class="editor-section">
-            <div class="section-heading"><div><span>ÖFFENTLICHE SEITE</span><h2>Kundenstimmen bearbeiten</h2></div><p>${fields.length} Felder</p></div>
-            <div class="content-list">${cards}</div>
-            <p id="testimonial-page-message" role="status"></p>
-            <div class="save-bar"><span>In der zentralen Datenbank speichern</span><button class="save-button" type="submit">Seiteninhalte speichern</button></div>
-          </section>
-        </form>
-        <section class="editor-intro">
-          <span>☆</span><div><strong>Echte Kundenbewertungen</strong>
-          <p>Nur echte Bewertungen, die hier freigegeben werden, erscheinen zusätzlich im separaten Bereich der öffentlichen Seite.</p></div>
+          <span>☆</span><div><strong>Testimonials aus der Datenbank</strong>
+          <p>Nur freigegebene Kundenstimmen erscheinen auf der öffentlichen Website.</p></div>
         </section>
         <section class="editor-section">
-          <div class="section-heading"><div><span>ÜBERSICHT</span><h2>Kundenbewertungen moderieren</h2></div><p>${testimonials.length} Einträge</p></div>
+          <div class="section-heading"><div><span>ÜBERSICHT</span><h2>Kundenstimmen</h2></div><p>${testimonials.length} Einträge</p></div>
           <label for="testimonial-filter">Status filtern</label>
           <select id="testimonial-filter">
             <option value="all" ${activeFilter==='all'?'selected':''}>Alle Status</option>
@@ -621,10 +558,10 @@
             <option value="approved" ${activeFilter==='approved'?'selected':''}>Freigegeben</option>
             <option value="rejected" ${activeFilter==='rejected'?'selected':''}>Abgelehnt</option>
           </select>
-          <div style="margin-top:18px">${rows||'<p class="empty">Keine Kundenbewertungen mit diesem Status vorhanden.</p>'}</div>
+          <div style="margin-top:18px">${rows||'<p class="empty">Keine Kundenstimmen mit diesem Status vorhanden.</p>'}</div>
         </section>
         <section class="editor-section" id="testimonial-editor">
-          <div class="section-heading"><div><span>MODERATION</span><h2 id="testimonial-form-title">${selectedId===null?'Neue Kundenbewertung':'Kundenbewertung bearbeiten'}</h2></div></div>
+          <div class="section-heading"><div><span>BEARBEITEN</span><h2 id="testimonial-form-title">${selectedId===null?'Neue Kundenstimme':'Kundenstimme bearbeiten'}</h2></div></div>
           <form id="testimonial-form">
             <label for="testimonial-author">Name</label>
             <input id="testimonial-author" maxlength="150" required>
@@ -649,13 +586,13 @@
         </section>
         <div style="text-align:right;margin-top:20px"><button type="button" class="text-button" id="testimonial-logout">Abmelden</button></div>`;
 
-      shell(content,'Kundenstimmen','Seiteninhalte bearbeiten und echte Kundenbewertungen verwalten.');
+      shell(content,'Kundenstimmen','Kundenbewertungen prüfen, bearbeiten und verwalten.');
 
-      document.querySelector('#testimonial-page-form').addEventListener('submit',savePage);
       document.querySelector('#testimonial-filter').addEventListener('change',async event=>{
         activeFilter=event.target.value;
         await load();
       });
+
       document.querySelector('#testimonial-form').addEventListener('submit',saveTestimonial);
       document.querySelector('#testimonial-reset').addEventListener('click',resetForm);
 
@@ -669,7 +606,7 @@
           document.querySelector('#testimonial-quote').value=item.quote||'';
           document.querySelector('#testimonial-status').value=item.status||'pending';
           document.querySelector('#testimonial-order').value=item.sort_order??0;
-          document.querySelector('#testimonial-form-title').textContent='Kundenbewertung bearbeiten';
+          document.querySelector('#testimonial-form-title').textContent='Kundenstimme bearbeiten';
           document.querySelector('#testimonial-editor').scrollIntoView({behavior:'smooth'});
         });
       });
@@ -688,7 +625,7 @@
       document.querySelectorAll('[data-delete]').forEach(button=>{
         button.addEventListener('click',async()=>{
           const item=testimonials.find(entry=>Number(entry.id)===Number(button.dataset.delete));
-          if(!item||!confirm(`Kundenbewertung von „${item.author}“ wirklich löschen?`))return;
+          if(!item||!confirm(`Kundenstimme von „${item.author}“ wirklich löschen?`))return;
           try{
             await request('/admin/testimonials/'+encodeURIComponent(item.id),{method:'DELETE'});
             if(Number(selectedId)===Number(item.id))selectedId=null;
@@ -704,40 +641,6 @@
       });
     }
 
-    async function savePage(event){
-      event.preventDefault();
-      const form=event.currentTarget;
-      const button=form.querySelector('button[type="submit"]');
-      const status=document.querySelector('#testimonial-page-message');
-      button.disabled=true;
-      button.textContent='Wird gespeichert …';
-      try{
-        const values=Object.fromEntries(new FormData(form));
-        const byKey=new Map(pageSections.map(section=>[section.section_key,section]));
-        for(let i=0;i<fields.length;i++){
-          const [name,label]=fields[i];
-          const section=byKey.get(key(name));
-          const payload={section_title:label,content:String(values[name]??'').trim(),sort_order:300+i};
-          if(section){
-            await request(`/admin/pages/sections/${section.id}`,{method:'PUT',body:JSON.stringify(payload)});
-          }else{
-            const created=await request(`/admin/pages/${pageId}/sections`,{
-              method:'POST',body:JSON.stringify({...payload,section_key:key(name)})
-            });
-            byKey.set(key(name),{id:created.section_id,section_key:key(name)});
-          }
-        }
-        pageSections=[...byKey.values()];
-        status.textContent='Alle Seiteninhalte wurden erfolgreich in der Datenbank gespeichert.';
-        broadcast();
-      }catch(error){
-        status.textContent='Speichern fehlgeschlagen: '+error.message;
-      }finally{
-        button.disabled=false;
-        button.textContent='Seiteninhalte speichern';
-      }
-    }
-
     function resetForm(){
       selectedId=null;
       const form=document.querySelector('#testimonial-form');
@@ -745,7 +648,7 @@
       form.reset();
       document.querySelector('#testimonial-order').value='0';
       document.querySelector('#testimonial-status').value='pending';
-      document.querySelector('#testimonial-form-title').textContent='Neue Kundenbewertung';
+      document.querySelector('#testimonial-form-title').textContent='Neue Kundenstimme';
       document.querySelector('#testimonial-message').textContent='Neue Einträge bleiben standardmäßig ausstehend.';
     }
 
@@ -764,7 +667,7 @@
         selectedId=null;
         await load();
         resetForm();
-        document.querySelector('#testimonial-message').textContent='Kundenbewertung erfolgreich gespeichert.';
+        document.querySelector('#testimonial-message').textContent='Kundenstimme erfolgreich gespeichert.';
       }catch(error){
         document.querySelector('#testimonial-message').textContent=error.message;
       }
@@ -773,12 +676,8 @@
     async function load(){
       try{
         const query=activeFilter==='all'?'':'&status='+encodeURIComponent(activeFilter);
-        const [reviewData,pageData]=await Promise.all([
-          request('/admin/testimonials?page=1&limit=100'+query),
-          request(`/admin/pages/${pageId}`)
-        ]);
-        testimonials=reviewData.testimonials||[];
-        pageSections=pageData.sections||pageData.page?.sections||[];
+        const data=await request('/admin/testimonials?page=1&limit=100'+query);
+        testimonials=data.testimonials||[];
         render();
       }catch(error){
         shell(`<p class="empty">${esc(error.message)}</p>`,'Kundenstimmen','Fehler beim Laden der Kundenstimmen.');
@@ -987,12 +886,6 @@
 
     function render(sections,slides){
       const byKey=new Map(sections.map(section=>[section.section_key,section]));
-      const legacyTestimonialPlaceholder=sections.find(section=>
-        Number(section.id)===22 && section.section_key==='index.html:p:19'
-      );
-      const legacyPlaceholderPanel=legacyTestimonialPlaceholder
-        ? `<section class="editor-section"><div class="section-heading"><div><span>ALTINHALT</span><h2>Alter Kundenstimmen-Platzhalter</h2></div><p>Nur dieser Eintrag</p></div><p>Dieser veraltete Platzhalter befindet sich noch in der Startseiten-Datenbank.</p><button type="button" class="text-button" id="delete-legacy-testimonial">Platzhalter aus der Datenbank löschen</button><p id="legacy-testimonial-message" role="status"></p></section>`
-        : '';
       const cards=groups.map(([heading,items])=>{
         const controls=items.map(([name,label,defaultValue,type])=>{
           const section=byKey.get(key(name));
@@ -1011,7 +904,6 @@
         <form id="home-sections">${cards}
           <section class="editor-section"><p id="section-message" role="status"></p><div class="save-bar"><span>${fields.length} bearbeitbare Textfelder in ${groups.length} Bereichen</span><button class="save-button" type="submit">Alle Startseiten-Inhalte speichern</button></div></section>
         </form>
-        ${legacyPlaceholderPanel}
         <section class="editor-section"><div class="section-heading"><div><span>BILDER</span><h2>Hero-Slider</h2></div><p>${slides.length} Einträge</p></div><div style="overflow-x:auto"><table style="width:100%;border-collapse:collapse;text-align:left"><thead><tr><th style="padding:9px">Titel / Alternativtext</th><th style="padding:9px">Status</th><th style="padding:9px">Aktion</th></tr></thead><tbody>${slideRows||'<tr><td colspan="3" class="empty">Noch keine Hero-Bilder gespeichert.</td></tr>'}</tbody></table></div></section>
         <form id="home-add-slide"><section class="editor-section"><div class="section-heading"><div><span>NEUES BILD</span><h2>Hero-Bild hinzufügen</h2></div></div><div class="content-list"><label class="content-field">Bild vom Computer auswählen<input name="image_file" type="file" accept="image/jpeg,image/png,image/webp" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><div id="hero-image-preview" style="margin:12px 0"></div><label class="content-field">Alternativtext<input name="alt_text" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Titel<input name="title" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Beschreibung<textarea name="description" rows="3" style="display:block;width:100%;padding:10px;margin-top:7px"></textarea></label><label class="content-field">Button-Text<input name="button_text" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Button-Link<input name="button_link" style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Sortierreihenfolge<input name="sort_order" type="number" value="${slides.length}" required style="display:block;width:100%;padding:10px;margin-top:7px"></label><label class="content-field">Status<select name="status" style="display:block;width:100%;padding:10px;margin-top:7px"><option value="active">Aktiv</option><option value="inactive">Inaktiv</option></select></label></div><p id="slide-message" role="status"></p><button class="save-button" type="submit">Hero-Bild speichern</button></section></form>`;
 
@@ -1021,24 +913,6 @@
         localStorage.removeItem(tokenKey);
         location.replace('index.html');
       });
-
-      const deleteLegacyTestimonial=document.querySelector('#delete-legacy-testimonial');
-      if(deleteLegacyTestimonial){
-        deleteLegacyTestimonial.addEventListener('click',async()=>{
-          if(!confirm('Nur den alten Kundenstimmen-Platzhalter (Datenbank-ID 22) endgültig löschen?'))return;
-          deleteLegacyTestimonial.disabled=true;
-          const status=document.querySelector('#legacy-testimonial-message');
-          status.textContent='Platzhalter wird gelöscht …';
-          try{
-            await request(`/admin/pages/sections/${legacyTestimonialPlaceholder.id}`,{method:'DELETE'});
-            status.textContent='Der alte Kundenstimmen-Platzhalter wurde gelöscht.';
-            await load();
-          }catch(error){
-            status.textContent='Löschen fehlgeschlagen: '+error.message;
-            deleteLegacyTestimonial.disabled=false;
-          }
-        });
-      }
 
       document.querySelector('#home-add-slide [name="image_file"]').addEventListener('change',event=>{
         const file=event.currentTarget.files[0];
@@ -1423,50 +1297,10 @@
   async function faqManager(){
     const api=window.HerzheimAPI?.baseUrl;
     const tokenKey='herzheim_breeds_admin_token';
-    const fields=[
-      ['hero_title','Hauptüberschrift','Häufig gestellte Fragen (FAQ)','input'],
-      ['hero_subtitle','Unterüberschrift','Ihre Fragen – unsere Antworten','input'],
-      ['hero_intro','Einleitung','Die Entscheidung für einen Welpen ist etwas ganz Besonderes. Dabei entstehen natürlich viele Fragen. Hier finden Sie Antworten auf die wichtigsten Fragen rund um Ihren zukünftigen vierbeinigen Begleiter.','textarea'],
-      ['q1','Frage 1','Welche Hunderassen bieten Sie an?','input'],
-      ['a1','Antwort 1','Bei Herzheim finden Sie eine vielfältige Auswahl an Hunderassen. Entdecken Sie unsere Rassenseiten und erfahren Sie mehr über die Eigenschaften, Preise und Bedürfnisse Ihrer Wunschrasse.','textarea'],
-      ['q2','Frage 2','Wo befindet sich Herzheim?','input'],
-      ['a2','Antwort 2','Herzheim hat seinen Sitz in Deutschland. Informationen zum konkreten Standort Ihres gewünschten Welpen und zu persönlichen Besuchsmöglichkeiten erhalten Sie gerne auf Anfrage.','textarea'],
-      ['q3','Frage 3','Wie erfahre ich, welche Welpen aktuell verfügbar sind?','input'],
-      ['a3','Antwort 3','Senden Sie uns einfach eine unverbindliche Anfrage über die jeweilige Rassenseite. Wir informieren Sie persönlich über die aktuelle Verfügbarkeit.','textarea'],
-      ['q4','Frage 4','Kann ich Geschlecht und Farbe meines Welpen auswählen?','input'],
-      ['a4','Antwort 4','Gerne können Sie uns Ihre Wünsche bezüglich Geschlecht und Fellfarbe mitteilen. Je nach Verfügbarkeit helfen wir Ihnen dabei, einen passenden Welpen zu finden.','textarea'],
-      ['q5','Frage 5','Kann ich aktuelle Fotos und Videos meines Wunschwelpen erhalten?','input'],
-      ['a5','Antwort 5','Ja. Sobald ein passender Welpe verfügbar ist, stellen wir Ihnen gerne individuelle Informationen sowie aktuelle Fotos und Videos des jeweiligen Welpen zur Verfügung. Die Gruppenbilder auf unseren Rassenseiten dienen der Vorstellung der jeweiligen Hunderasse und zeigen nicht zwangsläufig Welpen, die aktuell verfügbar sind.','textarea'],
-      ['q6','Frage 6','Kann ich meinen Welpen persönlich kennenlernen?','input'],
-      ['a6','Antwort 6','Ja. Ein persönliches Kennenlernen ist ein wichtiger Bestandteil einer verantwortungsvollen Entscheidung. Gerne besprechen wir mit Ihnen die Besuchsmöglichkeiten und vereinbaren einen Termin.','textarea'],
-      ['q7','Frage 7','Wie viel kostet ein Welpe?','input'],
-      ['a7','Antwort 7','Die jeweiligen Preise finden Sie auf unseren Rassenseiten. Über den endgültigen Kaufpreis und mögliche zusätzliche Kosten informieren wir Sie transparent, bevor Sie den Vertrag unterzeichnen.','textarea'],
-      ['q8','Frage 8','Sind die Welpen geimpft und entwurmt?','input'],
-      ['a8','Antwort 8','Der individuelle Impf- und Entwurmungsstatus hängt vom Alter des jeweiligen Welpen und den tierärztlichen Empfehlungen ab. Die entsprechenden Informationen und Unterlagen können Sie vor Ihrer Kaufentscheidung einsehen.','textarea'],
-      ['q9','Frage 9','Sind die Welpen gechippt?','input'],
-      ['a9','Antwort 9','Informationen zur Kennzeichnung und zum Mikrochip erhalten Sie individuell für Ihren ausgewählten Welpen. Relevante Nachweise stellen wir Ihnen, sofern vorhanden, zur Einsicht zur Verfügung.','textarea'],
-      ['q10','Frage 10','Welche Unterlagen erhalte ich?','input'],
-      ['a10','Antwort 10','Vor dem Kauf informieren wir Sie über die Gesundheitsunterlagen, tierärztlichen Bescheinigungen und weitere Dokumente, die für Ihren Wunschwelpen vorliegen. Die vereinbarten Unterlagen und Leistungen werden im Kaufvertrag festgehalten.','textarea'],
-      ['q11','Frage 11','Ab welchem Alter darf mein Welpe bei mir einziehen?','input'],
-      ['a11','Antwort 11','Welpen sollten grundsätzlich frühestens im Alter von acht Wochen von ihrer Mutter getrennt werden. Abhängig von Entwicklung, Gesundheitszustand und den geltenden Vorschriften kann ein späterer Zeitpunkt erforderlich sein.','textarea'],
-      ['q12','Frage 12','Wie kann ich einen Welpen reservieren?','input'],
-      ['a12','Antwort 12','Sobald Sie Ihren Wunschwelpen kennengelernt und alle wichtigen Informationen geprüft haben, können wir eine Reservierung besprechen. Die Reservierungsbedingungen, der Kaufpreis und die Zahlungsmodalitäten werden schriftlich festgehalten.','textarea'],
-      ['q13','Frage 13','Welche Zahlungsmöglichkeiten gibt es?','input'],
-      ['a13','Antwort 13','Die verfügbaren Zahlungsmöglichkeiten teilen wir Ihnen vor Vertragsabschluss mit. Alle Zahlungsbedingungen werden in der schriftlichen Reservierungs- und Kaufvereinbarung festgehalten.','textarea'],
-      ['q14','Frage 14','Kann ich meinen Welpen persönlich abholen?','input'],
-      ['a14','Antwort 14','Ja. Eine persönliche Abholung ist nach vorheriger Terminvereinbarung möglich.','textarea'],
-      ['q15','Frage 15','Ist eine Lieferung innerhalb Deutschlands möglich?','input'],
-      ['a15','Antwort 15','Bitte fragen Sie uns nach den verfügbaren Liefermöglichkeiten. Sofern eine tiergerechte Lieferung möglich ist, werden Kosten, Bedingungen und Liefertermin im Voraus gemeinsam vereinbart.','textarea'],
-      ['q16','Frage 16','Was passiert, wenn mein Wunschwelpe gerade nicht verfügbar ist?','input'],
-      ['a16','Antwort 16','Teilen Sie uns gerne Ihre Wünsche mit. Sobald ein passender Welpe verfügbar ist, können wir Sie auf Wunsch darüber informieren.','textarea'],
-      ['q17','Frage 17','Kann ich auch als Hundeanfänger einen Welpen bei Herzheim finden?','input'],
-      ['a17','Antwort 17','Natürlich freuen wir uns auch über Ihre Anfrage, wenn Sie bisher noch keinen eigenen Hund hatten. Wichtig ist, dass Sie sich ausreichend über die Bedürfnisse Ihrer Wunschrasse informieren und bereit sind, Ihrem neuen Familienmitglied Zeit, Liebe und Aufmerksamkeit zu schenken.','textarea'],
-      ['q18','Frage 18','Kann ich Herzheim auch nach der Übergabe noch kontaktieren?','input'],
-      ['a18','Antwort 18','Auch nachdem Ihr Welpe bei Ihnen eingezogen ist, können Sie sich bei Fragen gerne an uns wenden. Schließlich beginnt mit der Ankunft Ihres Welpen ein ganz neuer Lebensabschnitt.','textarea'],
-      ['cta_heading','Abschlussüberschrift','Haben Sie noch weitere Fragen?','input'],
-      ['cta_text','Abschlusstext','Jede Familie ist einzigartig, und nicht alle Fragen lassen sich auf einer Website beantworten. Zögern Sie nicht, uns persönlich zu kontaktieren. Wir freuen uns darauf, Sie kennenzulernen und Sie auf Ihrem Weg zu einem neuen Familienmitglied zu begleiten.','textarea'],
-      ['cta_signature','Herzheim-Signatur','Herzheim – Wo Herzen ein Zuhause finden.','input']
-    ];
+    const pageId=8;
+    const token=localStorage.getItem(tokenKey);
+
+    const fields=[["hero_title", "Hauptüberschrift", "Häufig gestellte Fragen", "input"], ["hero_subtitle", "Unterüberschrift", "Ihre Fragen – unsere Antworten", "input"], ["hero_intro", "Einleitung", "Die Entscheidung für einen Welpen ist etwas ganz Besonderes. Natürlich entstehen dabei viele Fragen. Hier finden Sie Antworten auf die wichtigsten Fragen rund um Ihren zukünftigen vierbeinigen Begleiter.", "textarea"], ["q1", "Frage 1", "Welche Hunderassen bieten Sie an?", "input"], ["a1", "Antwort 1", "Bei Herzheim finden Sie eine vielfältige Auswahl an Hunderassen. Entdecken Sie unsere Rasseseiten und erfahren Sie mehr über die Eigenschaften, Preise und Bedürfnisse Ihrer Lieblingsrasse.", "textarea"], ["q2", "Frage 2", "Wo befindet sich Herzheim?", "input"], ["a2", "Antwort 2", "Herzheim ist in Deutschland ansässig. Informationen zum tatsächlichen Aufenthaltsort Ihres Wunschwelpen und zu persönlichen Besuchsmöglichkeiten erhalten Sie im Rahmen Ihrer Anfrage.", "textarea"], ["q3", "Frage 3", "Wie erfahre ich, welche Welpen verfügbar sind?", "input"], ["a3", "Antwort 3", "Senden Sie uns einfach eine unverbindliche Anfrage über die entsprechende Rasseseite. Wir informieren Sie persönlich über die aktuelle Verfügbarkeit.", "textarea"], ["q4", "Frage 4", "Kann ich Geschlecht und Farbe meines Welpen auswählen?", "input"], ["a4", "Antwort 4", "Selbstverständlich können Sie uns Ihre Wünsche bezüglich Geschlecht und Farbe mitteilen. Je nach Verfügbarkeit helfen wir Ihnen gerne dabei, einen passenden Welpen zu finden.", "textarea"], ["q5", "Frage 5", "Kann ich aktuelle Bilder und Videos meines Wunschwelpen erhalten?", "input"], ["a5", "Antwort 5 – Absatz 1", "Ja. Sobald ein passender Welpe verfügbar ist, können wir Ihnen individuelle Informationen sowie aktuelle Bilder und Videos des jeweiligen Welpen zur Verfügung stellen.", "textarea"], ["a5_note", "Antwort 5 – Absatz 2", "Die Gruppenbilder auf unseren Rasseseiten dienen der Vorstellung der jeweiligen Hunderasse und zeigen nicht unbedingt aktuell verfügbare Welpen.", "textarea"], ["q6", "Frage 6", "Kann ich meinen Welpen persönlich kennenlernen?", "input"], ["a6", "Antwort 6", "Ja. Ein persönliches Kennenlernen ist ein wichtiger Bestandteil einer verantwortungsvollen Entscheidung. Gerne besprechen wir mit Ihnen die Besuchsmöglichkeiten und vereinbaren einen Termin.", "textarea"], ["q7", "Frage 7", "Wie viel kostet ein Welpe?", "input"], ["a7", "Antwort 7", "Die jeweiligen Preise finden Sie auf unseren Rasseseiten. Der endgültige Kaufpreis sowie gegebenenfalls zusätzliche Kosten werden Ihnen vor Vertragsabschluss transparent mitgeteilt.", "textarea"], ["q8", "Frage 8", "Sind die Welpen geimpft und entwurmt?", "input"], ["a8", "Antwort 8", "Der individuelle Impf- und Entwurmungsstatus richtet sich nach dem Alter und den tierärztlichen Empfehlungen für den jeweiligen Welpen. Die entsprechenden Informationen und Nachweise können Sie vor Ihrer Kaufentscheidung einsehen.", "textarea"], ["q9", "Frage 9", "Sind die Welpen gechippt?", "input"], ["a9", "Antwort 9", "Informationen zur Kennzeichnung und zum Mikrochip erhalten Sie individuell für Ihren Wunschwelpen. Entsprechende Nachweise werden Ihnen zur Prüfung zur Verfügung gestellt, sofern vorhanden.", "textarea"], ["q10", "Frage 10", "Welche Unterlagen erhalte ich?", "input"], ["a10", "Antwort 10 – Absatz 1", "Vor dem Kauf informieren wir Sie darüber, welche Gesundheitsunterlagen, tierärztlichen Nachweise und weiteren Dokumente für Ihren Wunschwelpen vorliegen.", "textarea"], ["a10_note", "Antwort 10 – Absatz 2", "Die vereinbarten Unterlagen und Leistungen werden im Kaufvertrag festgehalten.", "textarea"], ["q11", "Frage 11", "Ab welchem Alter darf mein Welpe einziehen?", "input"], ["a11", "Antwort 11", "Welpen dürfen grundsätzlich frühestens im Alter von acht Wochen von ihrer Mutter getrennt werden. Je nach Entwicklung, Gesundheitszustand und geltenden Vorschriften kann eine spätere Übergabe erforderlich sein.", "textarea"], ["q12", "Frage 12", "Wie kann ich einen Welpen reservieren?", "input"], ["a12", "Antwort 12 – Absatz 1", "Nachdem Sie Ihren Wunschwelpen kennengelernt und alle wichtigen Informationen geprüft haben, können wir die Reservierung besprechen.", "textarea"], ["a12_note", "Antwort 12 – Absatz 2", "Die Reservierungsbedingungen, der Kaufpreis und die Zahlungsmodalitäten werden schriftlich festgehalten.", "textarea"], ["q13", "Frage 13", "Welche Zahlungsmöglichkeiten gibt es?", "input"], ["a13", "Antwort 13", "Die verfügbaren Zahlungsmöglichkeiten werden Ihnen vor Vertragsabschluss mitgeteilt. Sämtliche Zahlungsbedingungen werden im schriftlichen Reservierungs- und Kaufvertrag festgehalten.", "textarea"], ["q14", "Frage 14", "Kann ich meinen Welpen persönlich abholen?", "input"], ["a14", "Antwort 14", "Ja. Eine persönliche Abholung kann nach vorheriger Terminvereinbarung organisiert werden.", "textarea"], ["q15", "Frage 15", "Ist eine Lieferung innerhalb Deutschlands möglich?", "input"], ["a15", "Antwort 15", "Bitte sprechen Sie uns auf die verfügbaren Liefermöglichkeiten an. Sofern eine tiergerechte Lieferung möglich ist, werden die Kosten, Bedingungen und der Übergabetermin vorab gemeinsam vereinbart.", "textarea"], ["q16", "Frage 16", "Was passiert, wenn mein Wunschwelpe momentan nicht verfügbar ist?", "input"], ["a16", "Antwort 16", "Gerne können Sie uns Ihre Wünsche mitteilen. Sobald ein passender Welpe verfügbar ist, können wir Sie auf Wunsch darüber informieren.", "textarea"], ["q17", "Frage 17", "Kann ich auch als Ersthundebesitzer einen Welpen bei Herzheim finden?", "input"], ["a17", "Antwort 17 – Absatz 1", "Natürlich. Auch wenn Sie bisher noch keinen Hund hatten, freuen wir uns über Ihre Anfrage.", "textarea"], ["a17_note", "Antwort 17 – Absatz 2", "Wichtig ist, dass Sie sich ausreichend über die Bedürfnisse Ihrer gewünschten Hunderasse informieren und bereit sind, Ihrem neuen Familienmitglied Zeit, Liebe und Aufmerksamkeit zu schenken.", "textarea"], ["q18", "Frage 18", "Kann ich mich nach der Übergabe weiterhin an Herzheim wenden?", "input"], ["a18", "Antwort 18", "Auch nach der Übergabe können Sie sich bei Fragen gerne an uns wenden. Schließlich beginnt mit dem Einzug Ihres Welpen ein ganz neues Kapitel in Ihrem Leben.", "textarea"], ["cta_heading", "Abschlussüberschrift", "Haben Sie noch Fragen?", "input"], ["cta_text_1", "Abschlusstext – Absatz 1", "Jede Familie ist einzigartig, und manchmal lassen sich nicht alle Fragen auf einer Webseite beantworten.", "textarea"], ["cta_text_2", "Abschlusstext – Absatz 2", "Zögern Sie nicht, uns persönlich zu kontaktieren. Wir freuen uns darauf, Sie kennenzulernen und Sie auf dem Weg zu Ihrem neuen Familienmitglied zu begleiten.", "textarea"], ["cta_signature", "Herzheim-Signatur", "Herzheim – Wo Herzen ein Zuhause finden.", "input"]];
     const key=name=>`faq.html:managed:${name}`;
     const request=async(path,options={})=>{
       const headers={...(options.headers||{})};
@@ -1480,7 +1314,7 @@
       return data;
     };
     if(!api){
-      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Häufige Fragen','FAQ-Seite in der Datenbank verwalten.');
+      shell('<div class="empty">API-Konfiguration nicht gefunden.</div>','Häufig gestellte Fragen','FAQ-Seite in der Datenbank verwalten.');
       return;
     }
     async function load(){
@@ -1499,7 +1333,7 @@
           location.replace('index.html?returnTo=faq.html');
           return;
         }
-        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="faq-retry">Erneut versuchen</button></section>`,'Häufige Fragen','FAQ-Seite in der Datenbank verwalten.');
+        shell(`<section class="editor-section"><p role="alert" style="color:#b33">${esc(error.message)}</p><button class="save-button" id="faq-retry">Erneut versuchen</button></section>`,'Häufig gestellte Fragen','FAQ-Seite in der Datenbank verwalten.');
         document.querySelector('#faq-retry').addEventListener('click',load);
       }
     }
@@ -1514,7 +1348,7 @@
         return `<label class="content-field">${label}${control}</label>`;
       }).join('');
       const content=`<section class="editor-intro"><span>?</span><div><strong>Häufig gestellte Fragen – Datenbankverwaltung</strong><p>Bearbeiten Sie die Einleitung, alle 18 Fragen und Antworten sowie den abschließenden Kontaktbereich.</p></div><button class="preview-link" id="faq-logout" type="button">Abmelden</button></section>
-        <form id="faq-sections"><section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>FAQ und Kontaktbereich</h2></div><p>${fields.length} Felder</p></div><div class="content-list">${controls}</div></section>
+        <form id="faq-sections"><section class="editor-section"><div class="section-heading"><div><span>SEITENINHALT</span><h2>Häufig gestellte Fragen und Kontaktbereich</h2></div><p>${fields.length} Felder</p></div><div class="content-list">${controls}</div></section>
         <section class="editor-section"><p id="faq-save-message" role="status"></p><div class="save-bar"><span>Seite: ${esc(page.title||'Häufig gestellte Fragen')} · ${fields.length} bearbeitbare Felder</span><button class="save-button" type="submit">Änderungen speichern</button></div></section></form>`;
       shell(content,'Häufig gestellte Fragen','Fragen und Antworten der FAQ-Seite bearbeiten.');
       document.querySelector('#faq-logout').addEventListener('click',()=>{
@@ -1553,6 +1387,7 @@
     }
     await load();
   }
+
 
 
   async function healthManager(){
